@@ -1,0 +1,6 @@
+{
+ "seed": 4,
+ "epochs": 30,
+ "condition": "teacher",
+ "signal": "tpg"
+}

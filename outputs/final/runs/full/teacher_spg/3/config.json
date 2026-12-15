@@ -1,0 +1,6 @@
+{
+ "seed": 3,
+ "epochs": 100,
+ "condition": "teacher",
+ "signal": "spg"
+}

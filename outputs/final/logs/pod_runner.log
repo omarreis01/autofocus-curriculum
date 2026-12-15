@@ -1,0 +1,288 @@
+pass 1: 190 jobs
+14:43:02 gpu 0 full teacher_rpg 1 rc=0 2066s
+14:43:05 gpu 0 full teacher_pg 2 rc=0 2068s
+14:43:05 gpu 0 full teacher_pg 4 rc=0 2068s
+14:43:05 gpu 0 full teacher_pg 1 rc=0 2068s
+14:43:07 gpu 0 full teacher_pg 3 rc=0 2070s
+14:43:07 gpu 0 full teacher_rpg 0 rc=0 2070s
+14:43:07 gpu 0 full teacher_pg 0 rc=0 2070s
+14:53:20 gpu 0 full teacher_spg 4 rc=0 2684s
+14:53:42 gpu 0 full teacher_spg 3 rc=0 2706s
+14:53:43 gpu 0 full teacher_spg 0 rc=0 2707s
+14:53:45 gpu 0 full teacher_spg 1 rc=0 2708s
+14:53:51 gpu 0 full teacher_spg 2 rc=0 2715s
+15:15:49 gpu 0 full teacher_rpg 2 rc=0 1967s
+15:15:50 gpu 0 full teacher_rpg 3 rc=0 1965s
+15:15:51 gpu 0 full teacher_rpg 4 rc=0 1966s
+15:20:34 gpu 0 full teacher_alp 1 rc=0 1610s
+15:20:35 gpu 0 full teacher_alp 2 rc=0 1610s
+15:20:42 gpu 0 full teacher_alp 0 rc=0 1619s
+15:20:43 gpu 0 full teacher_alp 3 rc=0 1612s
+15:26:52 gpu 0 full teacher_tpg 0 rc=0 2627s
+15:26:56 gpu 0 full teacher_tpg 2 rc=0 2629s
+15:27:05 gpu 0 full teacher_tpg 3 rc=0 2639s
+15:27:11 gpu 0 full teacher_tpg 1 rc=0 2644s
+15:38:28 gpu 0 full teacher_tpg 4 rc=0 2708s
+15:40:14 gpu 0 full sharp 1 rc=0 1462s
+15:40:21 gpu 0 full sharp 0 rc=0 1471s
+15:43:17 gpu 0 full teacher_alp 4 rc=0 1648s
+15:45:07 gpu 0 full sharp 2 rc=0 1474s
+15:45:11 gpu 0 full sharp 3 rc=0 1476s
+15:45:19 gpu 0 full sharp 4 rc=0 1477s
+15:45:22 gpu 0 full staircase 0 rc=0 1479s
+15:51:41 gpu 0 full staircase 2 rc=0 1486s
+15:51:54 gpu 0 full staircase 1 rc=0 1502s
+15:51:57 gpu 0 full staircase 3 rc=0 1491s
+15:52:11 gpu 0 full staircase 4 rc=0 1500s
+16:03:23 gpu 0 full shuffled_staircase 0 rc=0 1494s
+16:04:52 gpu 0 full shuffled_staircase 1 rc=0 1479s
+16:05:04 gpu 0 full shuffled_staircase 2 rc=0 1484s
+16:08:16 gpu 0 full shuffled_staircase 3 rc=0 1499s
+16:09:59 gpu 0 full reverse 1 rc=0 1480s
+16:10:30 gpu 0 full reverse 0 rc=0 1518s
+16:10:32 gpu 0 full reverse 2 rc=0 1510s
+16:10:32 gpu 0 full shuffled_staircase 4 rc=0 1525s
+16:17:04 gpu 0 full reverse 3 rc=0 1523s
+16:17:21 gpu 0 full reverse 4 rc=0 1527s
+16:17:33 gpu 0 full random 0 rc=0 1536s
+16:17:34 gpu 0 full random 1 rc=0 1523s
+16:25:41 gpu 0 full random 2 rc=0 1338s
+16:26:51 gpu 0 full random 3 rc=0 1319s
+16:26:57 gpu 0 full random 4 rc=0 1312s
+16:29:01 gpu 0 full random_blur 0 rc=0 1245s
+16:29:39 gpu 0 full random_blur 4 rc=0 1147s
+16:29:47 gpu 0 full random_blur 1 rc=0 1188s
+16:29:54 gpu 0 full random_blur 3 rc=0 1162s
+16:30:03 gpu 0 full random_blur 2 rc=0 1173s
+17:03:41 gpu 0 full random_image 3 rc=0 2767s
+17:03:41 gpu 0 full random_image 1 rc=0 2780s
+17:03:43 gpu 0 full random_image 2 rc=0 2770s
+17:03:43 gpu 0 full random_image 0 rc=0 2799s
+17:07:54 gpu 0 full random_image 4 rc=0 2533s
+17:11:30 gpu 0 full teacher_pg_image 1 rc=0 2673s
+17:11:40 gpu 0 full teacher_pg_image 0 rc=0 2689s
+17:13:04 gpu 0 full teacher_rpg_image 0 rc=0 2590s
+17:13:26 gpu 0 full teacher_rpg_image 1 rc=0 2603s
+17:13:29 gpu 0 short teacher_pg 0 rc=1 4s
+17:13:33 gpu 0 short teacher_pg 1 rc=1 4s
+17:13:36 gpu 0 short teacher_pg 2 rc=1 3s
+17:14:47 gpu 0 full teacher_pg_image 2 rc=0 2747s
+17:15:38 gpu 0 full teacher_pg_image 3 rc=0 2759s
+17:15:42 gpu 0 short teacher_spg 0 rc=1 3s
+17:15:45 gpu 0 short teacher_spg 1 rc=1 3s
+17:15:48 gpu 0 short teacher_spg 2 rc=1 3s
+17:16:29 gpu 0 full teacher_pg_image 4 rc=0 2802s
+17:17:18 gpu 0 full shuffled 0 rc=0 815s
+17:17:21 gpu 0 short teacher_rpg 0 rc=1 2s
+17:17:23 gpu 0 short teacher_rpg 1 rc=1 2s
+17:17:26 gpu 0 short teacher_rpg 2 rc=1 3s
+17:24:53 gpu 0 short teacher_pg 3 rc=0 678s
+17:25:23 gpu 0 full shuffled 1 rc=0 1048s
+17:26:00 gpu 0 short teacher_pg 4 rc=0 672s
+17:28:31 gpu 0 short teacher_rpg 3 rc=0 666s
+17:29:44 gpu 0 short teacher_spg 3 rc=0 836s
+17:30:18 gpu 0 short teacher_spg 4 rc=0 830s
+17:31:11 gpu 0 full shuffled 2 rc=0 1181s
+17:31:12 gpu 0 full shuffled 3 rc=0 1172s
+17:31:15 gpu 0 short teacher_alp 1 rc=1 4s
+17:31:16 gpu 0 short teacher_alp 0 rc=1 4s
+17:31:20 gpu 0 short teacher_alp 2 rc=1 5s
+17:32:46 gpu 0 full shuffled 4 rc=0 1183s
+17:32:51 gpu 0 short sharp 0 rc=1 4s
+17:32:54 gpu 0 short sharp 1 rc=1 4s
+17:32:57 gpu 0 short sharp 2 rc=1 3s
+17:34:43 gpu 0 short teacher_rpg 4 rc=0 590s
+17:38:07 gpu 0 short teacher_tpg 0 rc=0 764s
+17:38:11 gpu 0 short staircase 0 rc=1 4s
+17:38:15 gpu 0 short staircase 1 rc=1 4s
+17:38:19 gpu 0 short staircase 2 rc=1 4s
+17:38:21 gpu 0 short teacher_tpg 1 rc=0 741s
+17:39:58 gpu 0 short teacher_alp 3 rc=0 523s
+17:40:03 gpu 0 short teacher_alp 4 rc=0 523s
+17:40:58 gpu 0 short sharp 3 rc=0 480s
+17:40:58 gpu 0 short teacher_tpg 2 rc=0 746s
+17:42:18 gpu 0 short teacher_tpg 3 rc=0 754s
+17:42:34 gpu 0 short sharp 4 rc=0 471s
+17:42:36 gpu 0 short reverse 0 rc=1 3s
+17:42:39 gpu 0 short reverse 1 rc=1 3s
+17:42:42 gpu 0 short reverse 2 rc=1 3s
+17:42:45 gpu 0 short teacher_tpg 4 rc=0 746s
+17:46:20 gpu 0 short staircase 3 rc=0 481s
+17:46:23 gpu 0 short staircase_f025 0 rc=1 3s
+17:46:26 gpu 0 short staircase_f025 1 rc=1 3s
+17:46:26 gpu 0 short staircase 4 rc=0 486s
+17:46:29 gpu 0 short staircase_f025 2 rc=1 3s
+17:48:08 gpu 0 short shuffled_staircase 0 rc=0 489s
+17:48:11 gpu 0 short staircase_f075 0 rc=1 3s
+17:48:14 gpu 0 short shuffled_staircase 1 rc=0 491s
+17:48:14 gpu 0 short staircase_f075 1 rc=1 3s
+17:48:16 gpu 0 short staircase_f075 2 rc=1 3s
+17:48:55 gpu 0 short shuffled_staircase 3 rc=0 477s
+17:48:58 gpu 0 short random 0 rc=1 3s
+17:49:01 gpu 0 short random 1 rc=1 3s
+17:49:05 gpu 0 short random 2 rc=1 4s
+17:49:07 gpu 0 short shuffled_staircase 2 rc=0 489s
+17:50:14 gpu 0 short shuffled_staircase 4 rc=0 475s
+17:50:16 gpu 0 short random_blur 0 rc=1 2s
+17:50:18 gpu 0 short random_blur 1 rc=1 2s
+17:50:20 gpu 0 short random_blur 2 rc=1 2s
+17:50:39 gpu 0 short reverse 3 rc=0 476s
+17:50:45 gpu 0 short reverse 4 rc=0 480s
+17:50:47 gpu 0 short random_contrast 0 rc=1 2s
+17:50:49 gpu 0 short random_contrast 1 rc=1 2s
+17:50:50 gpu 0 short random_contrast 2 rc=1 2s
+17:54:30 gpu 0 short staircase_f025 3 rc=0 484s
+17:54:37 gpu 0 short staircase_f025 4 rc=0 488s
+17:54:40 gpu 0 short random_image 0 rc=1 3s
+17:54:44 gpu 0 short random_image 1 rc=1 4s
+17:54:47 gpu 0 short random_image 2 rc=1 3s
+17:56:21 gpu 0 short staircase_f075 3 rc=0 488s
+17:56:23 gpu 0 short staircase_f075 4 rc=0 486s
+17:57:06 gpu 0 short random 4 rc=0 479s
+17:57:09 gpu 0 short random 3 rc=0 484s
+17:57:41 gpu 0 short random_blur 3 rc=0 441s
+17:57:54 gpu 0 short random_blur 4 rc=0 435s
+17:58:06 gpu 0 short random_contrast 3 rc=0 436s
+18:00:29 gpu 0 short random_contrast 4 rc=0 359s
+18:05:21 gpu 0 short random_contrast_image 0 rc=0 538s
+18:05:47 gpu 0 short random_contrast_image 2 rc=0 519s
+18:05:49 gpu 0 short random_contrast_image 1 rc=0 523s
+18:06:23 gpu 0 short random_contrast_image 3 rc=0 521s
+18:06:32 gpu 0 short random_contrast_image 4 rc=0 519s
+18:11:24 gpu 0 short random_image 3 rc=0 997s
+18:12:17 gpu 0 short random_image 4 rc=0 956s
+18:14:30 gpu 0 full teacher_rpg_image 2 rc=0 4249s
+18:14:40 gpu 0 short teacher_pg_image 0 rc=0 993s
+18:14:43 gpu 0 short sharp_gn 0 rc=1 3s
+18:14:46 gpu 0 short sharp_gn 1 rc=1 3s
+18:14:47 gpu 0 full teacher_rpg_image 3 rc=0 4266s
+18:14:49 gpu 0 short sharp_gn 2 rc=1 3s
+18:14:54 gpu 0 full teacher_rpg_image 4 rc=0 4271s
+18:14:57 gpu 0 short random_gn 0 rc=1 3s
+18:15:01 gpu 0 short random_gn 1 rc=1 3s
+18:15:05 gpu 0 short random_gn 2 rc=1 4s
+18:17:33 gpu 0 short teacher_pg_image 1 rc=0 1024s
+18:25:20 gpu 0 short teacher_pg_image 2 rc=0 1199s
+18:25:56 gpu 0 short teacher_pg_image 3 rc=0 1209s
+18:26:17 gpu 0 short teacher_pg_image 4 rc=0 1228s
+18:27:28 gpu 0 short teacher_rpg_image 0 rc=0 1266s
+18:28:49 gpu 0 short teacher_rpg_image 1 rc=0 1337s
+18:29:41 gpu 0 short sharp_gn 3 rc=0 895s
+18:29:44 gpu 0 short teacher_pg_gn 0 rc=1 3s
+18:29:47 gpu 0 short teacher_pg_gn 1 rc=1 2s
+18:29:50 gpu 0 short teacher_pg_gn 2 rc=1 3s
+18:29:53 gpu 0 short sharp_gn 4 rc=0 905s
+18:30:12 gpu 0 short random_gn 3 rc=0 907s
+skip short shuffled 0: teacher_pg arm log missing
+skip short shuffled 1: teacher_pg arm log missing
+skip short shuffled 2: teacher_pg arm log missing
+18:34:15 gpu 0 short random_gn 4 rc=0 1002s
+18:41:12 gpu 0 short shuffled 3 rc=0 660s
+18:41:44 gpu 0 short teacher_rpg_image 2 rc=0 1820s
+18:43:38 gpu 0 short teacher_rpg_image 3 rc=0 1881s
+18:44:31 gpu 0 short shuffled 4 rc=0 617s
+18:45:16 gpu 0 short random_contrast_gn 0 rc=0 1196s
+18:45:52 gpu 0 short random_contrast_gn 1 rc=0 1195s
+18:46:00 gpu 0 short random_contrast_gn 2 rc=0 1183s
+18:46:50 gpu 0 short random_contrast_gn 3 rc=0 1162s
+18:47:20 gpu 0 short teacher_rpg_image 4 rc=0 1970s
+18:47:22 gpu 0 short random_contrast_gn 4 rc=0 1112s
+18:48:50 gpu 0 short teacher_pg_gn 4 rc=0 1136s
+18:48:51 gpu 0 short teacher_pg_gn 3 rc=0 1141s
+pass 2: 51 jobs
+18:48:54 gpu 0 short teacher_pg 0 rc=1 2s
+18:48:56 gpu 0 short teacher_pg 1 rc=1 2s
+18:48:59 gpu 0 short teacher_pg 2 rc=1 2s
+18:49:01 gpu 0 short teacher_spg 0 rc=1 2s
+18:49:03 gpu 0 short teacher_spg 1 rc=1 2s
+18:49:05 gpu 0 short teacher_spg 2 rc=1 2s
+18:49:07 gpu 0 short teacher_rpg 0 rc=1 2s
+18:49:10 gpu 0 short teacher_rpg 1 rc=1 2s
+18:49:12 gpu 0 short teacher_rpg 2 rc=1 2s
+18:49:14 gpu 0 short teacher_alp 0 rc=1 2s
+18:49:16 gpu 0 short teacher_alp 1 rc=1 2s
+18:49:18 gpu 0 short teacher_alp 2 rc=1 2s
+18:49:20 gpu 0 short sharp 0 rc=1 2s
+18:49:22 gpu 0 short sharp 1 rc=1 2s
+18:49:24 gpu 0 short sharp 2 rc=1 2s
+18:49:26 gpu 0 short staircase 0 rc=1 2s
+18:49:28 gpu 0 short staircase 1 rc=1 2s
+18:49:30 gpu 0 short staircase 2 rc=1 2s
+18:49:32 gpu 0 short reverse 0 rc=1 2s
+18:49:34 gpu 0 short reverse 1 rc=1 2s
+18:49:36 gpu 0 short reverse 2 rc=1 2s
+18:49:38 gpu 0 short staircase_f025 0 rc=1 2s
+18:49:41 gpu 0 short staircase_f025 1 rc=1 2s
+18:49:43 gpu 0 short staircase_f025 2 rc=1 2s
+18:49:45 gpu 0 short staircase_f075 0 rc=1 2s
+18:49:48 gpu 0 short staircase_f075 1 rc=1 2s
+18:49:50 gpu 0 short staircase_f075 2 rc=1 2s
+18:49:52 gpu 0 short random 0 rc=1 2s
+18:49:54 gpu 0 short random 1 rc=1 3s
+18:49:57 gpu 0 short random 2 rc=1 3s
+18:49:59 gpu 0 short random_blur 0 rc=1 2s
+18:50:03 gpu 0 short random_blur 1 rc=1 3s
+18:50:05 gpu 0 short random_blur 2 rc=1 2s
+18:50:08 gpu 0 short random_contrast 0 rc=1 3s
+18:50:10 gpu 0 short random_contrast 1 rc=1 3s
+18:50:13 gpu 0 short random_contrast 2 rc=1 2s
+18:50:15 gpu 0 short random_image 0 rc=1 2s
+18:50:18 gpu 0 short random_image 1 rc=1 3s
+18:50:21 gpu 0 short random_image 2 rc=1 3s
+18:50:24 gpu 0 short sharp_gn 0 rc=1 3s
+18:50:26 gpu 0 short sharp_gn 1 rc=1 3s
+18:50:29 gpu 0 short sharp_gn 2 rc=1 3s
+18:50:31 gpu 0 short random_gn 0 rc=1 2s
+18:50:34 gpu 0 short random_gn 1 rc=1 2s
+18:50:36 gpu 0 short random_gn 2 rc=1 3s
+18:50:39 gpu 0 short teacher_pg_gn 0 rc=1 3s
+18:50:42 gpu 0 short teacher_pg_gn 1 rc=1 3s
+18:50:45 gpu 0 short teacher_pg_gn 2 rc=1 3s
+skip short shuffled 0: teacher_pg arm log missing
+skip short shuffled 1: teacher_pg arm log missing
+skip short shuffled 2: teacher_pg arm log missing
+missing after 2 passes: [('short', 'teacher_pg', 0), ('short', 'teacher_pg', 1), ('short', 'teacher_pg', 2), ('short', 'teacher_spg', 0), ('short', 'teacher_spg', 1), ('short', 'teacher_spg', 2), ('short', 'teacher_rpg', 0), ('short', 'teacher_rpg', 1), ('short', 'teacher_rpg', 2), ('short', 'teacher_alp', 0), ('short', 'teacher_alp', 1), ('short', 'teacher_alp', 2), ('short', 'sharp', 0), ('short', 'sharp', 1), ('short', 'sharp', 2), ('short', 'staircase', 0), ('short', 'staircase', 1), ('short', 'staircase', 2), ('short', 'reverse', 0), ('short', 'reverse', 1), ('short', 'reverse', 2), ('short', 'staircase_f025', 0), ('short', 'staircase_f025', 1), ('short', 'staircase_f025', 2), ('short', 'staircase_f075', 0), ('short', 'staircase_f075', 1), ('short', 'staircase_f075', 2), ('short', 'random', 0), ('short', 'random', 1), ('short', 'random', 2), ('short', 'random_blur', 0), ('short', 'random_blur', 1), ('short', 'random_blur', 2), ('short', 'random_contrast', 0), ('short', 'random_contrast', 1), ('short', 'random_contrast', 2), ('short', 'random_image', 0), ('short', 'random_image', 1), ('short', 'random_image', 2), ('short', 'sharp_gn', 0), ('short', 'sharp_gn', 1), ('short', 'sharp_gn', 2), ('short', 'random_gn', 0), ('short', 'random_gn', 1), ('short', 'random_gn', 2), ('short', 'teacher_pg_gn', 0), ('short', 'teacher_pg_gn', 1), ('short', 'teacher_pg_gn', 2), ('short', 'shuffled', 0), ('short', 'shuffled', 1), ('short', 'shuffled', 2)]
+=== STAGE diag: counterfactual 16-arm reward diagnostics ===
+ep   0 lr 0.0001 | top PG arm 15 (0.0051) | top RPG arm 15 (0.0021) | top TPG arm 3 (0.0011)
+ep   1 lr 0.0135 | top PG arm 15 (0.1955) | top RPG arm 15 (0.1012) | top TPG arm 0 (0.0295)
+ep   5 lr 0.0668 | top PG arm 15 (0.2729) | top RPG arm 15 (0.1942) | top TPG arm 0 (0.0353)
+ep  10 lr 0.1335 | top PG arm 15 (0.2353) | top RPG arm 15 (0.2162) | top TPG arm 0 (0.0327)
+ep  20 lr 0.1983 | top PG arm 15 (0.1664) | top RPG arm 15 (0.2245) | top TPG arm 0 (0.0110)
+ep  30 lr 0.1850 | top PG arm 12 (0.1822) | top RPG arm 15 (0.2939) | top TPG arm 8 (0.0143)
+ep  50 lr 0.1274 | top PG arm 15 (0.1694) | top RPG arm 15 (0.3740) | top TPG arm 8 (0.0117)
+ep  75 lr 0.0397 | top PG arm 3 (0.0769) | top RPG arm 15 (0.5143) | top TPG arm 14 (0.0021)
+ep 100 lr 0.0000 | top PG arm 3 (0.0001) | top RPG arm 4 (0.0036) | top TPG arm 9 (0.0000)
+wrote /content/drive/MyDrive/auto-curriculum/results/full/teacher_pg/3/reward_diag.json (56.9s)
+ep   0 lr 0.0001 | top PG arm 15 (0.0051) | top RPG arm 15 (0.0021) | top TPG arm 3 (0.0011)
+ep   1 lr 0.0135 | top PG arm 15 (0.1592) | top RPG arm 15 (0.0844) | top TPG arm 0 (0.0252)
+ep   5 lr 0.0668 | top PG arm 15 (0.2870) | top RPG arm 14 (0.1865) | top TPG arm 0 (0.0325)
+ep  10 lr 0.1335 | top PG arm 15 (0.3632) | top RPG arm 13 (0.2442) | top TPG arm 12 (0.0388)
+ep  20 lr 0.1983 | top PG arm 14 (0.2718) | top RPG arm 14 (0.2958) | top TPG arm 13 (0.0123)
+ep  30 lr 0.1850 | top PG arm 15 (0.4086) | top RPG arm 11 (0.3747) | top TPG arm 12 (0.0147)
+ep  50 lr 0.1274 | top PG arm 15 (0.4276) | top RPG arm 11 (0.5206) | top TPG arm 12 (0.0066)
+ep  75 lr 0.0397 | top PG arm 15 (0.2670) | top RPG arm 11 (0.6001) | top TPG arm 15 (0.0016)
+ep 100 lr 0.0000 | top PG arm 14 (0.0009) | top RPG arm 0 (0.0043) | top TPG arm 10 (0.0000)
+wrote /content/drive/MyDrive/auto-curriculum/results/full/teacher_rpg/3/reward_diag.json (57.2s)
+ep   0 lr 0.0001 | top PG arm 15 (0.0051) | top RPG arm 15 (0.0021) | top TPG arm 3 (0.0011)
+ep   1 lr 0.0135 | top PG arm 15 (0.2456) | top RPG arm 15 (0.1222) | top TPG arm 1 (0.0335)
+ep   5 lr 0.0668 | top PG arm 15 (0.3882) | top RPG arm 14 (0.2293) | top TPG arm 8 (0.0333)
+ep  10 lr 0.1335 | top PG arm 15 (0.4402) | top RPG arm 14 (0.2749) | top TPG arm 0 (0.0279)
+ep  20 lr 0.1983 | top PG arm 15 (0.3925) | top RPG arm 11 (0.3515) | top TPG arm 0 (0.0113)
+ep  30 lr 0.1850 | top PG arm 14 (0.3056) | top RPG arm 7 (0.4028) | top TPG arm 8 (0.0088)
+ep  50 lr 0.1274 | top PG arm 15 (0.3704) | top RPG arm 11 (0.5010) | top TPG arm 12 (0.0066)
+ep  75 lr 0.0397 | top PG arm 15 (0.2359) | top RPG arm 11 (0.5934) | top TPG arm 13 (0.0020)
+ep 100 lr 0.0000 | top PG arm 15 (0.0001) | top RPG arm 4 (0.0015) | top TPG arm 4 (0.0000)
+wrote /content/drive/MyDrive/auto-curriculum/results/full/teacher_tpg/3/reward_diag.json (55.6s)
+ep   0 lr 0.0001 | top PG arm 15 (0.0051) | top RPG arm 15 (0.0021) | top TPG arm 3 (0.0011)
+ep   1 lr 0.0135 | top PG arm 15 (0.2000) | top RPG arm 15 (0.1041) | top TPG arm 0 (0.0269)
+ep   5 lr 0.0668 | top PG arm 15 (0.2102) | top RPG arm 15 (0.1438) | top TPG arm 0 (0.0356)
+ep  10 lr 0.1335 | top PG arm 15 (0.3534) | top RPG arm 11 (0.2634) | top TPG arm 3 (0.0411)
+ep  20 lr 0.1983 | top PG arm 15 (0.2642) | top RPG arm 11 (0.2791) | top TPG arm 8 (0.0132)
+ep  30 lr 0.1850 | top PG arm 15 (0.2379) | top RPG arm 3 (0.3439) | top TPG arm 3 (0.0088)
+ep  50 lr 0.1274 | top PG arm 15 (0.3106) | top RPG arm 3 (0.4428) | top TPG arm 14 (0.0101)
+ep  75 lr 0.0397 | top PG arm 15 (0.1689) | top RPG arm 11 (0.5151) | top TPG arm 15 (0.0022)
+ep 100 lr 0.0000 | top PG arm 13 (0.0002) | top RPG arm 5 (0.0025) | top TPG arm 8 (0.0000)
+wrote /content/drive/MyDrive/auto-curriculum/results/full/random/3/reward_diag.json (59.1s)
+=== STAGE collect: summaries, 95% CIs, paired diffs, curves ===
+collected into /content/drive/MyDrive/auto-curriculum/results/
+ALL DONE

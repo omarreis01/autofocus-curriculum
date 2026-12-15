@@ -1,0 +1,5 @@
+{
+ "seed": 4,
+ "epochs": 30,
+ "condition": "random_contrast_image"
+}

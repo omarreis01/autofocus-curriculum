@@ -1,0 +1,6 @@
+{
+ "seed": 0,
+ "epochs": 100,
+ "condition": "teacher_image",
+ "signal": "rpg"
+}

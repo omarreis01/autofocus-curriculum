@@ -1,0 +1,6 @@
+{
+ "seed": 4,
+ "epochs": 30,
+ "condition": "shuffled",
+ "arms_path": "/content/drive/MyDrive/auto-curriculum/results/short/teacher_pg/4/arms.npy"
+}

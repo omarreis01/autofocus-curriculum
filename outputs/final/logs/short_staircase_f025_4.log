@@ -1,0 +1,33 @@
+device cuda NVIDIA H100 80GB HBM3
+epoch 1/30 loss 2.0084 acc 0.1232 29.9s/epoch
+epoch 2/30 loss 1.8017 acc 0.1627 8.6s/epoch
+epoch 3/30 loss 1.5375 acc 0.1619 8.0s/epoch
+epoch 4/30 loss 1.2796 acc 0.4587 8.7s/epoch
+epoch 5/30 loss 0.9995 acc 0.5339 7.1s/epoch
+epoch 6/30 loss 0.8077 acc 0.6807 5.5s/epoch
+epoch 7/30 loss 0.6512 acc 0.7605 6.0s/epoch
+epoch 8/30 loss 0.5656 acc 0.7773 6.7s/epoch
+epoch 9/30 loss 0.4974 acc 0.8090 5.7s/epoch
+epoch 10/30 loss 0.4512 acc 0.8262 6.6s/epoch
+epoch 11/30 loss 0.4048 acc 0.7983 8.4s/epoch
+epoch 12/30 loss 0.3700 acc 0.8356 8.3s/epoch
+epoch 13/30 loss 0.3380 acc 0.8509 8.9s/epoch
+epoch 14/30 loss 0.3050 acc 0.8558 7.7s/epoch
+epoch 15/30 loss 0.2831 acc 0.8377 7.0s/epoch
+epoch 16/30 loss 0.2592 acc 0.8310 7.2s/epoch
+epoch 17/30 loss 0.2330 acc 0.8635 6.0s/epoch
+epoch 18/30 loss 0.2100 acc 0.8728 5.7s/epoch
+epoch 19/30 loss 0.1866 acc 0.8761 7.3s/epoch
+epoch 20/30 loss 0.1600 acc 0.8934 7.3s/epoch
+epoch 21/30 loss 0.1376 acc 0.8959 8.3s/epoch
+epoch 22/30 loss 0.1134 acc 0.8985 10.0s/epoch
+epoch 23/30 loss 0.0937 acc 0.9079 9.9s/epoch
+epoch 24/30 loss 0.0723 acc 0.9143 9.0s/epoch
+epoch 25/30 loss 0.0560 acc 0.9188 9.1s/epoch
+epoch 26/30 loss 0.0447 acc 0.9181 8.6s/epoch
+epoch 27/30 loss 0.0344 acc 0.9208 8.5s/epoch
+epoch 28/30 loss 0.0308 acc 0.9222 7.7s/epoch
+epoch 29/30 loss 0.0268 acc 0.9220 9.3s/epoch
+epoch 30/30 loss 0.0258 acc 0.9216 8.0s/epoch
+clean 0.9229 seen 0.7215 unseen 0.7595 (105.0s)
+clean 0.9229 bias {'1.0': 0.461, '2.0': 0.096, '3.0': 0.052} pgd10 {'1/255': 0.4365, '2/255': 0.0925, '4/255': 0.002} (75.1s)

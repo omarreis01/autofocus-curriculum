@@ -1,0 +1,203 @@
+"""Export a finished results tree into outputs/<name>/: raw per-run files, logs, summaries, flat CSV tables, MANIFEST.json.
+
+Usage: python -m src.export_outputs --src ~/autofocus-final-results --out outputs/final --manifest-extra extra.json
+Checkpoints (*.pt) are not copied.
+"""
+import argparse
+import csv
+import hashlib
+import json
+import math
+import shutil
+from pathlib import Path
+
+import numpy as np
+
+from .data import CORRUPTIONS, SEEN
+from .degrade import arm_grid
+
+RUN_FILES = ("eval.json", "probe.json", "metrics.jsonl", "arms.npy", "teacher.npz", "reward_diag.json")
+SUMMARY_FILES = ("full_summary.json", "short_summary.json", "final_digest.json", "final_curves.json")
+EPS = ("1/255", "2/255", "4/255")
+SIGMAS = ("1.0", "2.0", "3.0")
+T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262}
+
+
+def runs(src):
+    for b in ("full", "short"):
+        for d in sorted((src / "results" / b).glob("*/*")):
+            if (d / "eval.json").exists():
+                yield b, d.parent.name, int(d.name), d
+
+
+def write_csv(path, header, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(header)
+        w.writerows(rows)
+
+
+def r6(x):
+    return None if x is None else round(float(x), 6)
+
+
+def run_row(b, c, s, d, cfg):
+    e = json.loads((d / "eval.json").read_text())
+    p = json.loads((d / "probe.json").read_text()) if (d / "probe.json").exists() else {}
+    m = [json.loads(l) for l in (d / "metrics.jsonl").read_text().splitlines()]
+    cm = e["corruption_mean"]
+    row = {"budget": b, "condition": c, "seed": s, "epochs": cfg.get("epochs"), "norm": cfg.get("norm", "bn"),
+           "clean": e["clean"], "c_seen": e["seen_mean"], "c_unseen": e["unseen_mean"], "c_all": e["all_mean"],
+           "c_noise": np.mean([cm[k] for k in ("gaussian_noise", "shot_noise", "impulse_noise", "speckle_noise")])}
+    row |= {f"c_{k}": cm[k] for k in CORRUPTIONS}
+    for sg in SIGMAS:
+        row[f"lowpass_{sg[0]}"] = p.get("lowpass", {}).get(sg)
+        row[f"highpass_{sg[0]}"] = p.get("highpass", {}).get(sg)
+        h = p.get("hybrid", {}).get(sg, {})
+        row[f"lf_pref_{sg[0]}"] = h.get("bias")
+        row[f"hybrid_p_low_{sg[0]}"] = h.get("p_low")
+        row[f"hybrid_p_high_{sg[0]}"] = h.get("p_high")
+    for k in EPS:
+        n = k.split("/")[0]
+        row[f"fgsm_{n}"] = p.get("fgsm", {}).get(k)
+        row[f"fgsm_matched_{n}"] = p.get("fgsm_matched", {}).get(k)
+        row[f"rand10_matched_{n}"] = p.get("rand10_matched", {}).get(k)
+        row[f"pgd10_{n}"] = p.get("pgd10", {}).get(k)
+    row["pgd_clean"] = p.get("pgd_clean_fp32")
+    row["final_train_loss"] = m[-1]["train_loss"]
+    row["train_sec"] = sum(r["sec"] for r in m)
+    return {k: (r6(v) if isinstance(v, (float, np.floating)) else v) for k, v in row.items()}
+
+
+def ci(vals):
+    v = [x for x in vals if x is not None and not (isinstance(x, float) and math.isnan(x))]
+    n = len(v)
+    if n == 0:
+        return [0, None, None, None, None]
+    mean = float(np.mean(v))
+    if n == 1:
+        return [1, mean, None, None, None]
+    sd = float(np.std(v, ddof=1))
+    h = T95.get(n - 1, 1.96) * sd / math.sqrt(n)
+    return [n, mean, sd, mean - h, mean + h]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--src", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--configs", default="configs")
+    ap.add_argument("--manifest-extra", default=None)
+    a = ap.parse_args()
+    src, out, cfgdir = Path(a.src).expanduser(), Path(a.out), Path(a.configs)
+    if out.exists():
+        shutil.rmtree(out)
+    rows, sev, curves, arm_rows, train_rows, policy, diag, realized, files = [], [], [], [], [], [], [], [], []
+    arms = None
+    for b, c, s, d in runs(src):
+        cfg = json.loads((cfgdir / b / f"{c}_s{s}.json").read_text())
+        cfg_full = {"sigmas": [0.0, 0.75, 1.5, 3.0], "contrasts": [1.0, 0.6, 0.35, 0.2], "batch_size": 512} | cfg
+        arms = arms or arm_grid(cfg_full["sigmas"], cfg_full["contrasts"])
+        dst = out / "runs" / b / c / str(s)
+        dst.mkdir(parents=True, exist_ok=True)
+        for f in RUN_FILES:
+            if (d / f).exists():
+                shutil.copy2(d / f, dst / f)
+        (dst / "config.json").write_text(json.dumps(cfg, indent=1) + "\n")
+        rows.append(run_row(b, c, s, d, cfg))
+        e = json.loads((d / "eval.json").read_text())
+        for k in CORRUPTIONS:
+            for sv, acc in e["cifar10c"][k].items():
+                sev.append([b, c, s, k, int(sv), int(k in SEEN), r6(acc)])
+        for r in (json.loads(l) for l in (d / "metrics.jsonl").read_text().splitlines()):
+            train_rows.append([b, c, s, r["epoch"], r6(r["train_loss"]), r6(r["test_acc"]), r["sec"]])
+        log = np.load(d / "arms.npy")
+        epochs = cfg["epochs"]
+        spe = len(log) // epochs
+        sig = np.array([a_[0] for a_ in arms])
+        con = np.array([a_[1] for a_ in arms])
+        tz = np.load(d / "teacher.npz") if (d / "teacher.npz").exists() else None
+        per_image = tz is not None and "arm_counts" in tz.files
+        for ep in range(epochs):
+            if per_image:  # per-image teachers: images per arm per step
+                cnt = tz["arm_counts"][ep * spe:(ep + 1) * spe].sum(0)
+            else:  # one arm per batch (random_image: arm of the first image)
+                seg = log[ep * spe:(ep + 1) * spe]
+                cnt = np.bincount(seg[seg >= 0], minlength=16)
+            for arm, k in enumerate(cnt):
+                if k:
+                    arm_rows.append([b, c, s, ep + 1, arm, int(k), "images" if per_image else "batches"])
+            sh = cnt / max(1, cnt.sum())
+            curves.append([b, c, s, ep + 1, r6((sh * sig).sum()), r6((sh * con).sum()), r6(sh[15]), r6(sh[0])])
+        if (d / "teacher.npz").exists() and "probs" in np.load(d / "teacher.npz").files:
+            t = np.load(d / "teacher.npz")
+            pr = t["probs"]
+            for ep in range(epochs):
+                mp = pr[ep * spe:(ep + 1) * spe].mean(0)
+                policy.extend([b, c, s, ep + 1, arm, r6(v)] for arm, v in enumerate(mp))
+        if (d / "reward_diag.json").exists():
+            rd = json.loads((d / "reward_diag.json").read_text())
+            for ck in rd["checkpoints"]:
+                for arm, m in ck["arms"].items():
+                    for key, v in m.items():
+                        if key in ("sigma", "contrast"):
+                            continue
+                        diag.append([b, c, s, ck["epoch"], ck["step"], r6(ck["lr"]), ck["n_batches"], int(arm), m["sigma"],
+                                     m["contrast"], key, r6(v[0]), r6(v[1])])
+            for fifth in rd.get("realized") or []:
+                for arm, m in fifth["arms"].items():
+                    realized.append([b, c, s, fifth["fifth"], int(arm), m["count"], r6(m["mean"]), r6(m["std"])])
+
+    t = out / "tables"
+    hdr = list(rows[0])
+    write_csv(t / "runs.csv", hdr, [[r.get(k) for k in hdr] for r in rows])
+    metrics = [k for k in hdr if k not in ("budget", "condition", "seed", "epochs", "norm")]
+    agg = []
+    for b, c in sorted({(r["budget"], r["condition"]) for r in rows}):
+        grp = [r for r in rows if (r["budget"], r["condition"]) == (b, c)]
+        seeds = ";".join(str(r["seed"]) for r in sorted(grp, key=lambda r: r["seed"]))
+        for k in metrics:
+            n, mean, sd, lo, hi = ci([r[k] for r in grp])
+            agg.append([b, c, k, n, seeds, r6(mean), r6(sd), r6(lo), r6(hi)])
+    write_csv(t / "conditions.csv", ["budget", "condition", "metric", "n", "seeds", "mean", "sd", "ci95_lo", "ci95_hi"], agg)
+    write_csv(t / "cifar10c_severity.csv", ["budget", "condition", "seed", "corruption", "severity", "seen", "accuracy"], sev)
+    write_csv(t / "training_curves.csv", ["budget", "condition", "seed", "epoch", "train_loss", "test_acc_running_bn", "sec"], train_rows)
+    write_csv(t / "arm_counts.csv", ["budget", "condition", "seed", "epoch", "arm", "count", "unit"], arm_rows)
+    write_csv(t / "exposure_curves.csv", ["budget", "condition", "seed", "epoch", "mean_sigma", "mean_contrast",
+                                          "share_arm15_sigma3_c0.2", "share_arm0_sharp"], curves)
+    write_csv(t / "teacher_policy.csv", ["budget", "condition", "seed", "epoch", "arm", "mean_prob"], policy)
+    write_csv(t / "reward_diag.csv", ["budget", "condition", "seed", "epoch", "step", "lr", "n_batches", "arm", "sigma",
+                                      "contrast", "measure", "mean", "sd"], diag)
+    write_csv(t / "reward_realized.csv", ["budget", "condition", "seed", "fifth", "arm", "steps", "raw_reward_mean",
+                                          "raw_reward_sd"], realized)
+    write_csv(t / "arms.csv", ["arm", "sigma", "contrast"], [[i, s_, c_] for i, (s_, c_) in enumerate(arms)])
+    dig = src / "results" / "final_digest.json"
+    if dig.exists():
+        prs = []
+        for b, pairs in json.loads(dig.read_text()).get("paired", {}).items():
+            for name, v in pairs.items():
+                for k, x in v.items():
+                    if isinstance(x, list) and len(x) == 3:
+                        prs.append([b, name, k, v["n"], ";".join(v["seeds"]), x[0], x[1], x[2]])
+        write_csv(t / "paired_diffs.csv", ["budget", "pair", "metric", "n", "seeds", "mean_diff", "sd", "ci95_half"], prs)
+
+    (out / "summary").mkdir(parents=True, exist_ok=True)
+    for f in SUMMARY_FILES:
+        if (src / "results" / f).exists():
+            shutil.copy2(src / "results" / f, out / "summary" / f)
+    shutil.copytree(src / "logs", out / "logs")
+
+    for p in sorted(out.rglob("*")):
+        if p.is_file():
+            files.append({"path": str(p.relative_to(out)), "bytes": p.stat().st_size,
+                          "sha256": hashlib.sha256(p.read_bytes()).hexdigest()})
+    manifest = json.loads(Path(a.manifest_extra).read_text()) if a.manifest_extra else {}
+    manifest["runs"] = sorted(f"{r['budget']}/{r['condition']}/{r['seed']}" for r in rows)
+    manifest["files"] = files
+    (out / "MANIFEST.json").write_text(json.dumps(manifest, indent=1) + "\n")
+    print(f"{len(rows)} runs, {len(files)} files -> {out}")
+
+
+if __name__ == "__main__":
+    main()

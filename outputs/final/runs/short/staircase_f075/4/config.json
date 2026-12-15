@@ -1,0 +1,6 @@
+{
+ "seed": 4,
+ "epochs": 30,
+ "condition": "staircase",
+ "staircase_frac": 0.75
+}

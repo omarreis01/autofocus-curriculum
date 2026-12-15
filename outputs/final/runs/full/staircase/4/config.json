@@ -1,0 +1,5 @@
+{
+ "seed": 4,
+ "epochs": 100,
+ "condition": "staircase"
+}

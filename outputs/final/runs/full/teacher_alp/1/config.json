@@ -1,0 +1,5 @@
+{
+ "seed": 1,
+ "epochs": 100,
+ "condition": "alp"
+}
