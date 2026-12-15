@@ -1,7 +1,7 @@
 #!/bin/bash
 # Final-sprint experiment runner for Colab A100.
 # Usage: bash colab/run_final_suite.sh <stage>
-#   stage=full1   : core 100ep conditions (5 seeds) + diagnostic snapshots on seed 0
+#   stage=full1   : core 100ep conditions (5 seeds) + diagnostic snapshots on seed 3 (a new run; seed 0 of teacher_pg and random exists from the midterm)
 #   stage=full2   : shuffled (needs teacher_pg) + per-image teachers & upgrades (100ep, 5 seeds)
 #   stage=short1  : 30ep BN conditions + order/contrast ablations + teachers (5 seeds)
 #   stage=short2  : 30ep GroupNorm & per-image conditions (4 parallel to avoid OOM, 5 seeds)
@@ -21,7 +21,7 @@ run_batch() {
     out='"$D"'/results/'"$B"'/$0/$1; log='"$D"'/logs/'"$B"'_$0_$1.log
     [ -f "$out/probe.json" ] && exit 0
     extra=""
-    if [ "'"$B"'" = "full" ] && [ "$1" = "0" ]; then
+    if [ "'"$B"'" = "full" ] && [ "$1" = "3" ]; then
       case "$0" in
         teacher_pg|teacher_rpg|teacher_tpg|random) extra="--save-epochs '"$SNAP_EPOCHS"'" ;;
       esac
@@ -59,7 +59,7 @@ fi
 if [ "$STAGE" = "diag" ] || [ "$STAGE" = "all" ]; then
   echo "=== STAGE diag: counterfactual 16-arm reward diagnostics ==="
   for c in teacher_pg teacher_rpg teacher_tpg random; do
-    out=$D/results/full/$c/0
+    out=$D/results/full/$c/3
     [ -f "$out/reward_diag.json" ] && continue
     [ -f "$out/last.pt" ] || continue
     python -m src.diagnose_rewards --run-dir "$out" --data-dir "$DATA" --n-batches 8
