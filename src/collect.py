@@ -21,6 +21,14 @@ def main():
         # Arm counts per epoch, per seed: [seed][epoch][arm]
         row["arm_hist"] = []
         for d in runs:
+            t_path = d / "teacher.npz"
+            if t_path.exists():
+                tz = np.load(t_path)
+                if "arm_counts" in tz.files:
+                    ac = tz["arm_counts"]
+                    spe = len(ac) // a.epochs
+                    row["arm_hist"].append([ac[e * spe : (e + 1) * spe].sum(0).tolist() for e in range(a.epochs)])
+                    continue
             arms = np.load(d / "arms.npy")
             spe = len(arms) // a.epochs
             row["arm_hist"].append([np.bincount(arms[e * spe:(e + 1) * spe], minlength=16).tolist() for e in range(a.epochs)])

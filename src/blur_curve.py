@@ -15,7 +15,10 @@ def main():
     a = p.parse_args()
     out = {}
     for b in ("short", "full"):
-        for c, r in json.loads((Path(a.results) / f"{b}_summary.json").read_text()).items():
+        path = Path(a.results) / f"{b}_summary.json"
+        if not path.exists():
+            continue
+        for c, r in json.loads(path.read_text()).items():
             h = np.array(r["arm_hist"], dtype=float)
             share = h / h.sum(2, keepdims=True)
             sig = (share * SIGMAS[np.arange(16) // 4]).sum(2).mean(0)

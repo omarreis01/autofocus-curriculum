@@ -63,6 +63,6 @@ def test_probe_reports_every_measure_on_fake_data():
     res = probe(tiny_model(), data, n_hybrid=32, n_pgd=16, batch=32)
     sig, eps = {"1.0", "2.0", "3.0"}, {"1/255", "2/255", "4/255"}
     assert set(res["lowpass"]) == set(res["highpass"]) == set(res["hybrid"]) == sig
-    assert set(res["fgsm"]) == set(res["pgd10"]) == eps
+    assert set(res["fgsm"]) == set(res["fgsm_matched"]) == set(res["rand10_matched"]) == set(res["pgd10"]) == eps
     assert set(res["hybrid"]["1.0"]) == {"bias", "p_low", "p_high"}
     assert res["n"] == {"test": 64, "hybrid": 32, "pgd": 16}

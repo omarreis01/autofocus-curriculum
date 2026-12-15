@@ -50,6 +50,24 @@ def test_axis_ablation_draws_every_arm_of_its_axis_and_nothing_else(name, on_axi
     assert used == {i for i, (sig, c) in enumerate(ARMS) if on_axis(sig, c)}
 
 
+def test_shuffled_staircase_matches_staircase_arm_counts_in_new_order(tmp_path):
+    total = 2910
+    stair = arm_sequence("staircase", total, tmp_path)
+    shuf = arm_sequence("shuffled_staircase", total, tmp_path)
+    np.testing.assert_array_equal(np.bincount(shuf, minlength=16), np.bincount(stair, minlength=16))
+    assert (shuf != stair).mean() > 0.3
+
+
+def test_random_contrast_image_mixes_contrast_axis_only():
+    cfg = load_config(None) | {"condition": "random_contrast_image", "batch_size": 512}
+    a, b = make_schedule(cfg, ARMS, 100), make_schedule(cfg, ARMS, 100)
+    batch = a.image_arms(7)
+    contrast_arms = {i for i, (sig, _) in enumerate(ARMS) if sig == 0.0}
+    assert len(batch) == 512 and set(batch) == contrast_arms
+    np.testing.assert_array_equal(batch, b.image_arms(7))
+    assert a.next_arm(7) == batch[0]
+
+
 def test_random_image_mixes_arms_within_a_batch_and_is_seeded():
     cfg = load_config(None) | {"condition": "random_image", "batch_size": 512}
     a, b = make_schedule(cfg, ARMS, 100), make_schedule(cfg, ARMS, 100)

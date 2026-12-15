@@ -55,11 +55,33 @@ def pair_indices(y, n, seed=0):
     return a[keep][:n].to(y.device), b[keep][:n].to(y.device)
 
 
-def shape_bias(model, x, y, a, b, sigma, dtype, batch=1000):
+def low_freq_preference(model, x, y, a, b, sigma, dtype, batch=1000):
+    # Hybrid-image low-frequency preference: share of low-frequency (class A) predictions among A or B answers.
     pred = predict(model, hybrid(x[a], x[b], sigma), dtype, batch)
     pa = (pred == y[a]).float().mean().item()
     pb = (pred == y[b]).float().mean().item()
     return {"bias": pa / (pa + pb) if pa + pb > 0 else None, "p_low": pa, "p_high": pb}
+
+
+shape_bias = low_freq_preference  # backward-compatible alias
+
+
+@torch.no_grad()
+def rand_attack_accuracy(model, x, y, eps, trials=10, batch=500, seed=0):
+    # Gradient-free L_inf random search (worst over `trials` uniform draws in [-eps, eps]) on the exact same
+    # subset and budget as FGSM / PGD-10, to sanity-check against gradient masking (Athalye et al. 2018).
+    model.eval()
+    g = torch.Generator(device=x.device).manual_seed(seed)
+    correct = 0
+    for i in range(0, len(y), batch):
+        xb, yb = x[i : i + batch], y[i : i + batch]
+        still_ok = torch.ones(len(yb), dtype=torch.bool, device=x.device)
+        for _ in range(trials):
+            delta = (torch.rand(xb.shape, device=x.device, generator=g) * 2 - 1) * eps
+            xa = (xb + delta).clamp(0, 1)
+            still_ok &= predict(model, xa, None, batch) == yb
+        correct += still_ok.sum().item()
+    return correct / len(y)
 
 
 def pgd(model, x, y, eps, steps, step_size, rand_start, generator=None):
@@ -114,6 +136,10 @@ def probe(model, data, n_hybrid=10000, n_pgd=2000, batch=1000, seed=0):
     t = time.time()
     xs, ys = x[:n_pgd], y[:n_pgd]
     res["pgd_clean_fp32"] = adv_accuracy(model, xs, ys, 0.0, 1, batch // 2, seed)
+    # Matched-subset, matched-budget adversarial suite on the exact same n_pgd images:
+    # gradient-free random search (10 trials), single-step FGSM, and iterative PGD-10 at each eps.
+    res["rand10_matched"] = {k: rand_attack_accuracy(model, xs, ys, e, 10, batch // 2, seed) for k, e in EPS.items()}
+    res["fgsm_matched"] = {k: adv_accuracy(model, xs, ys, e, 1, batch // 2, seed) for k, e in EPS.items()}
     res["pgd10"] = {k: adv_accuracy(model, xs, ys, e, 10, batch // 2, seed) for k, e in EPS.items()}
     sec["pgd10"] = time.time() - t
 

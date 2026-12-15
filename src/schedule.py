@@ -10,6 +10,11 @@ class Schedule:
     # When True, the trainer draws a fresh batch from the chosen arm and adds its loss before and
     # after the update as reward_info["fresh_before"] / ["fresh_after"] (SPG reward).
     wants_fresh_batch = False
+    # When True, the trainer draws a fresh clean batch (sigma=0, c=1) and adds its loss before and
+    # after the update as reward_info["clean_before"] / ["clean_after"] (transfer-progress reward).
+    wants_clean_batch = False
+    # When True, the trainer passes per-example losses before/after update (per-image teacher).
+    wants_per_example_loss = False
     # When True, the trainer degrades each image with its own arm from image_arms(step).
     per_image = False
 
@@ -52,15 +57,19 @@ class Sequence(Schedule):
 
 
 class PerImageRandom(Schedule):
-    # Uniform random arm per image, a pure function of (seed, step) so resume needs nothing.
+    # Uniform random arm per image (over all arms or a subset), a pure function of (seed, step) so resume needs nothing.
     # next_arm (the logged arm) is the first image's arm: a uniform sample of the batch's arms.
     per_image = True
 
-    def __init__(self, n_arms, batch_size, seed):
+    def __init__(self, n_arms, batch_size, seed, subset=None):
         self.n_arms, self.batch_size, self.seed = n_arms, batch_size, seed
+        self.subset = None if subset is None else np.asarray(subset, dtype=np.int64)
 
     def image_arms(self, step):
-        return np.random.default_rng([self.seed, step]).integers(0, self.n_arms, self.batch_size)
+        rng = np.random.default_rng([self.seed, step])
+        if self.subset is None:
+            return rng.integers(0, self.n_arms, self.batch_size)
+        return rng.choice(self.subset, self.batch_size)
 
     def next_arm(self, step):
         return int(self.image_arms(step)[0])
@@ -87,11 +96,17 @@ def make_schedule(cfg, arms, total):
         return Sequence(np.random.default_rng(seed).integers(0, len(arms), total))
     if c == "random_image":
         return PerImageRandom(len(arms), cfg["batch_size"], seed)
+    if c == "random_contrast_image":
+        axis = [i for i, (s, k) in enumerate(arms) if s == 0.0]
+        return PerImageRandom(len(arms), cfg["batch_size"], seed, subset=axis)
     if c in ("random_blur", "random_contrast"):
         axis = [i for i, (s, k) in enumerate(arms) if (k == 1.0 if c == "random_blur" else s == 0.0)]
         return Sequence(np.random.default_rng(seed).choice(axis, total))
     if c == "staircase":
         return Sequence(staircase(n_s, n_c, total, cfg["staircase_frac"]))
+    if c == "shuffled_staircase":
+        seq = staircase(n_s, n_c, total, cfg["staircase_frac"])
+        return Sequence(np.random.default_rng(seed).permutation(seq))
     if c == "reverse":
         return Sequence(staircase(n_s, n_c, total, cfg["staircase_frac"])[::-1])
     if c == "shuffled":
@@ -104,6 +119,11 @@ def make_schedule(cfg, arms, total):
 
         return Teacher(len(arms), total, cfg["signal"], cfg["eta"], cfg["eps"], cfg["alpha"],
                        cfg["reward_window"], seed, cfg.get("importance", True))
+    if c == "teacher_image":
+        from .teacher import PerImageTeacher
+
+        return PerImageTeacher(len(arms), total, cfg["batch_size"], cfg["signal"], cfg["eta"], cfg["eps"],
+                               cfg["alpha"], cfg["reward_window"], seed, cfg.get("importance", True))
     if c == "alp":
         from .teacher_alp import AlpGmm
 
