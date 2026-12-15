@@ -3,7 +3,7 @@ import torch
 import torch.nn as nn
 
 from src.data import MEAN, STD, fake_cifar10
-from src.probe import adv_accuracy, pair_indices, pgd, predict, probe, shape_bias
+from src.probe import SWEEP, adv_accuracy, attacks, pair_indices, pgd, predict, probe, shape_bias
 
 
 def coded_images(n=200, seed=0):
@@ -66,3 +66,15 @@ def test_probe_reports_every_measure_on_fake_data():
     assert set(res["fgsm"]) == set(res["fgsm_matched"]) == set(res["rand10_matched"]) == set(res["pgd10"]) == eps
     assert set(res["hybrid"]["1.0"]) == {"bias", "p_low", "p_high"}
     assert res["n"] == {"test": 64, "hybrid": 32, "pgd": 16}
+
+
+def test_attack_sweep_uses_one_eps_list_and_iterative_attacks_are_stronger():
+    model = tiny_model()
+    x = (torch.rand(64, 3, 32, 32, generator=torch.Generator().manual_seed(1)) * 255).to(torch.uint8)
+    y = predict(model, x.float() / 255, None)
+    data = {"x_test": x, "y_test": y}
+    res = attacks(model, data, n=64, batch=32, source=tiny_model())
+    assert set(res["fgsm"]) == set(res["pgd10"]) == set(res["pgd50x3"]) == set(res["transfer_pgd10"]) == set(SWEEP)
+    acc = [res["pgd50x3"][k] for k in SWEEP]
+    assert all(b <= a + 1e-9 for a, b in zip(acc, acc[1:])) and acc[-1] < 0.5
+    assert all(res["pgd50x3"][k] <= res["fgsm"][k] + 0.05 for k in SWEEP)

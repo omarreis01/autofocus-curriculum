@@ -13,6 +13,7 @@ from .train import amp_dtype, autocast, build_model
 
 SIGMAS = (1.0, 2.0, 3.0)
 EPS = {"1/255": 1 / 255, "2/255": 2 / 255, "4/255": 4 / 255}
+SWEEP = {f"{k}/255": k / 255 for k in (0.5, 1, 2, 4, 8, 16)}
 
 
 def forward(model, x):
@@ -113,6 +114,43 @@ def adv_accuracy(model, x, y, eps, steps, batch=500, seed=0):
     return correct / len(y)
 
 
+def worst_case_accuracy(model, x, y, eps, steps, restarts, batch=500, seed=0, source=None):
+    # PGD with step 2.5*eps/steps and random starts; an image counts as robust only if it survives every
+    # restart. With source, the attack is crafted on that model and scored on model (transfer).
+    g = torch.Generator(device=x.device).manual_seed(seed)
+    correct = 0
+    for i in range(0, len(y), batch):
+        xb, yb = x[i : i + batch], y[i : i + batch]
+        ok = torch.ones(len(yb), dtype=torch.bool, device=yb.device)
+        for _ in range(restarts):
+            xa = pgd(model if source is None else source, xb, yb, eps, steps, 2.5 * eps / steps, True, g)
+            ok &= predict(model, xa, None, batch) == yb
+        correct += ok.sum().item()
+    return correct / len(y)
+
+
+def attacks(model, data, n=1000, batch=500, seed=0, source=None):
+    # Same eps for every attack, so single-step vs iterative is a fair check for gradient masking:
+    # PGD should be at least as strong as FGSM, and accuracy should fall towards 0 as eps grows.
+    x, y = to_float(data["x_test"][:n]), data["y_test"][:n]
+    t = time.time()
+    res = {"clean_fp32": adv_accuracy(model, x, y, 0.0, 1, batch, seed)}
+    res["fgsm"] = {k: adv_accuracy(model, x, y, e, 1, batch, seed) for k, e in SWEEP.items()}
+    res["pgd10"] = {k: adv_accuracy(model, x, y, e, 10, batch, seed) for k, e in SWEEP.items()}
+    res["pgd50x3"] = {k: worst_case_accuracy(model, x, y, e, 50, 3, batch, seed) for k, e in SWEEP.items()}
+    if source is not None:
+        res["transfer_pgd10"] = {k: worst_case_accuracy(model, x, y, e, 10, 1, batch, seed, source) for k, e in SWEEP.items()}
+    res["n"], res["sec"] = len(y), round(time.time() - t, 1)
+    return res
+
+
+def load_model(path, device):
+    ck = torch.load(path, map_location=device, weights_only=False)
+    model = build_model(device, ck.get("cfg", {}).get("norm", "bn"))
+    model.load_state_dict(ck["model"])
+    return model
+
+
 def probe(model, data, n_hybrid=10000, n_pgd=2000, batch=1000, seed=0):
     x, y = to_float(data["x_test"]), data["y_test"]
     dtype = amp_dtype(x.device)
@@ -154,17 +192,29 @@ def main():
     p.add_argument("--data-dir", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--n-hybrid", type=int, default=10000)
-    p.add_argument("--n-pgd", type=int, default=2000)
+    p.add_argument("--n-pgd", type=int, default=None, help="default 2000 for the probe, 1000 for --attacks")
     p.add_argument("--batch", type=int, default=1000)
+    p.add_argument("--attacks", action="store_true", help="only the matched-eps attack sweep (n = --n-pgd, default 1000)")
+    p.add_argument("--transfer-from", default=None, help="with --attacks: also PGD-10 crafted on this checkpoint")
     a = p.parse_args()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    ck = torch.load(a.ckpt, map_location=device, weights_only=False)
-    model = build_model(device, ck.get("cfg", {}).get("norm", "bn"))
-    model.load_state_dict(ck["model"])
+    model = load_model(a.ckpt, device)
     t0 = time.time()
     data = load_cifar10(a.data_dir, device)
     recalibrate_bn(model, data)
-    res = probe(model, data, a.n_hybrid, a.n_pgd, a.batch)
+    if a.attacks:
+        source = None
+        if a.transfer_from:
+            source = load_model(a.transfer_from, device)
+            recalibrate_bn(source, data)
+            source.eval()
+        res = attacks(model, data, a.n_pgd or 1000, a.batch // 2, source=source)
+        res["ckpt"], res["source"] = a.ckpt, a.transfer_from
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(json.dumps(res, indent=1))
+        print(f"fgsm {res['fgsm']} pgd50x3 {res['pgd50x3']} ({res['sec']}s)")
+        return
+    res = probe(model, data, a.n_hybrid, a.n_pgd or 2000, a.batch)
     res["ckpt"] = a.ckpt
     res["sec"]["total"] = round(time.time() - t0, 1)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
