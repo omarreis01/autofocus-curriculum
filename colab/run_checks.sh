@@ -8,6 +8,7 @@
 # ATTACK_ARGS (e.g. "--eps 1,2,4,8,16 --restarts 2") narrow the attack sweep.
 C=$1; O=$2; P=${3:-3}; DATA=${DATA:-/content/data}
 cd "$(dirname "$0")/.."
+shopt -s nullglob
 mkdir -p "$O"
 for ck in "$C"/*/*/*/last.pt; do
   d=${ck%/last.pt}; rel=${d#"$C"/}; out=$O/$rel
