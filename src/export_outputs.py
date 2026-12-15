@@ -83,12 +83,55 @@ def ci(vals):
     return [n, mean, sd, mean - h, mean + h]
 
 
+CHECK_FILES = ("eval_bn_none.json", "eval_bn_test.json", "bn_contrast.json", "attacks.json")
+
+
+def eval_cols(e):
+    cm = e["corruption_mean"]
+    return [r6(e["clean"]), r6(e["seen_mean"]), r6(e["unseen_mean"]), r6(e["all_mean"])] + [r6(cm[k]) for k in CORRUPTIONS]
+
+
+def export_checks(checks, src, out, t):
+    # Evaluation-only checks on saved checkpoints, merged into runs/ and three tables.
+    modes, contrast, sweep = [], [], []
+    for d in sorted(checks.glob("*/*/*")):
+        b, c, s = d.parts[-3], d.parts[-2], int(d.parts[-1])
+        present = [f for f in CHECK_FILES if (d / f).exists()]
+        if not present:
+            continue
+        for f in present:
+            shutil.copy2(d / f, out / "runs" / b / c / str(s) / f)
+        if (d / "eval_bn_none.json").exists():
+            for mode, f in (("clean", src / "results" / b / c / str(s) / "eval.json"), ("none", d / "eval_bn_none.json"),
+                            ("test", d / "eval_bn_test.json")):
+                if f.exists():
+                    modes.append([b, c, s, mode] + eval_cols(json.loads(f.read_text())))
+        if (d / "bn_contrast.json").exists():
+            for state, per in json.loads((d / "bn_contrast.json").read_text()).items():
+                if isinstance(per, dict):
+                    for pert, v in per.items():
+                        if isinstance(v, dict):
+                            contrast.append([b, c, s, state, pert, r6(v.get("cos")), r6(v.get("rel_l2")), r6(v.get("norm_ratio"))])
+        if (d / "attacks.json").exists():
+            a = json.loads((d / "attacks.json").read_text())
+            sweep.append([b, c, s, "clean_fp32", 0, r6(a["clean_fp32"]), a["n"]])
+            for atk, per in a.items():
+                if isinstance(per, dict):
+                    for eps, acc in per.items():
+                        sweep.append([b, c, s, atk, float(eps.split("/")[0]), r6(acc), a["n"]])
+    write_csv(t / "bn_modes.csv", ["budget", "condition", "seed", "bn_mode", "clean", "c_seen", "c_unseen", "c_all"] +
+              [f"c_{k}" for k in CORRUPTIONS], modes)
+    write_csv(t / "bn_contrast.csv", ["budget", "condition", "seed", "bn_state", "perturbation", "cos", "rel_l2", "norm_ratio"], contrast)
+    write_csv(t / "attack_sweep.csv", ["budget", "condition", "seed", "attack", "eps_over_255", "accuracy", "n_images"], sweep)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--configs", default="configs")
     ap.add_argument("--manifest-extra", default=None)
+    ap.add_argument("--checks", default=None, help="results of colab/run_checks.sh: <budget>/<condition>/<seed>/*.json")
     a = ap.parse_args()
     src, out, cfgdir = Path(a.src).expanduser(), Path(a.out), Path(a.configs)
     if out.exists():
@@ -182,6 +225,8 @@ def main():
                         prs.append([b, name, k, v["n"], ";".join(v["seeds"]), x[0], x[1], x[2]])
         write_csv(t / "paired_diffs.csv", ["budget", "pair", "metric", "n", "seeds", "mean_diff", "sd", "ci95_half"], prs)
 
+    if a.checks:
+        export_checks(Path(a.checks).expanduser(), src, out, t)
     (out / "summary").mkdir(parents=True, exist_ok=True)
     for f in SUMMARY_FILES:
         if (src / "results" / f).exists():

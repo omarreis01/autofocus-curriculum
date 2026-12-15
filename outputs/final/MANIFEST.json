@@ -386,7 +386,28 @@
   "teacher_policy.csv": "per epoch: mean teacher sampling probability per arm (teacher runs)",
   "reward_diag.csv": "see reward_diag",
   "reward_realized.csv": "see reward_realized",
-  "arms.csv": "arm index to (sigma, contrast)"
+  "arms.csv": "arm index to (sigma, contrast)",
+  "bn_modes.csv": "per run and bn_mode (clean, none, test): clean, C-seen, C-unseen, C-all and each corruption's mean over 5 severities",
+  "bn_contrast.csv": "per run, bn_state and perturbation: cos, rel_l2, norm_ratio of first-BN features (see checks.bn_contrast)",
+  "attack_sweep.csv": "per run, attack and eps: accuracy on the first 1000 test images (see checks.attack_sweep)"
+ },
+ "checks": {
+  "hardware": "1x NVIDIA RTX 4000 Ada Generation, RunPod secure cloud EUR-IS-1, image runpod/pytorch:3.1.0-cu1281-torch291-ubuntu2404, torch 2.9.1+cu128, 3 jobs in parallel",
+  "launcher": "ATTACK_SEEDS='0 1' ATTACK_ARGS='--eps 1,2,4,8,16 --restarts 2' bash colab/run_checks.sh /ckpt /checks 3",
+  "inputs": "last.pt of the final suite reduced to {model, cfg, epoch}; sha256 of all 43 uploaded files matched the local copies",
+  "runs": "full: 15 conditions x seeds 0,1 (BN modes, bn_contrast, attacks); short: sharp 3,4; random 3,4; random_contrast 3,4; random_contrast_image 0-4; random_image 3,4 (BN modes, bn_contrast)",
+  "bn_modes": {
+   "clean": "eval.json of the suite: BN running statistics re-estimated on 100 batches of 512 clean augmented training images",
+   "none": "BN running statistics as saved at the end of training",
+   "test": "for each evaluated set (clean test set, each corruption x severity) BN statistics re-estimated on that set's own 10000 unlabeled images before scoring it"
+  },
+  "bn_contrast": "stem conv + first BN (before ReLU) on 512 test images (seed 0): features of the clean images vs the same images at contrast c (c0.6, c0.35, c0.2), at blur sigma (s0.75, s1.5, s3.0), and with a random contrast per image from {1, 0.6, 0.35, 0.2} (mixed_low_c, scored on the images with c<1); state train = BN with the batch's own statistics, eval = BN with clean-recalibrated running statistics; cos = mean per-image cosine similarity, rel_l2 = mean ||f-f0||/||f0||, norm_ratio = mean ||f||/||f0||",
+  "attack_sweep": "first 1000 test images, BN recalibrated on clean training images, fp32; fgsm: one step of size eps; pgd10: 10 steps of eps/4 from a random start; pgd50x2: 50 steps of 2.5*eps/50, 2 random restarts, an image counts as correct only if it survives both; transfer_pgd10: PGD-10 crafted on the sharp model of the same seed, scored on this model; clean_fp32: clean accuracy in the same pipeline (eps 0)",
+  "code_commit": "3a3721ca8b0489396590be61c959840c3b057456",
+  "produced_utc": [
+   "2026-12-15T19:42:00Z",
+   "2026-12-15T22:57:00Z"
+  ]
  },
  "runs": [
   "full/random/0",
@@ -1476,6 +1497,16 @@
    "sha256": "4e629900db67e6a0836d05a88ad8876eec3335f72ee4feeb48499d1e6d71dc46"
   },
   {
+   "path": "runs/full/random/0/attacks.json",
+   "bytes": 423,
+   "sha256": "13796de1427c8ad8382bf0ae22443e89d3f3524b301f24b8fd035760c95f952b"
+  },
+  {
+   "path": "runs/full/random/0/bn_contrast.json",
+   "bytes": 1735,
+   "sha256": "b800b0649b9d820684f41f7da55bc6125a2d1a91e703acf17fee7357bfe8bea2"
+  },
+  {
    "path": "runs/full/random/0/config.json",
    "bytes": 55,
    "sha256": "0ad4e94040eb3951a0a15dd8b220a4ace73cc1d889e8558061a2ae7bcb9eed56"
@@ -1484,6 +1515,16 @@
    "path": "runs/full/random/0/eval.json",
    "bytes": 2762,
    "sha256": "0d99d89cd2df567cda5cfe53aa8a42f8af2f3a774c2b5d75575a6166fc9fc1f8"
+  },
+  {
+   "path": "runs/full/random/0/eval_bn_none.json",
+   "bytes": 2766,
+   "sha256": "afbea2ebef0a6ac2de13cb782c6b8cec74c2a5bec9893d79a5bbca89af785a8a"
+  },
+  {
+   "path": "runs/full/random/0/eval_bn_test.json",
+   "bytes": 2729,
+   "sha256": "c7c9c62dff47d24d4420b031866a36b63702e12fdbb9e0fdf288cb591af09c3e"
   },
   {
    "path": "runs/full/random/0/metrics.jsonl",
@@ -1501,6 +1542,16 @@
    "sha256": "7670ae0f077d7dd6e95a2fb9a29cea486d0874d639a79ae5523aed0bca81227a"
   },
   {
+   "path": "runs/full/random/1/attacks.json",
+   "bytes": 422,
+   "sha256": "0cc651186ebbae5aee4d9050e01604d98ffbbbd24713908480dea6694269138b"
+  },
+  {
+   "path": "runs/full/random/1/bn_contrast.json",
+   "bytes": 1733,
+   "sha256": "a962ae57587aafc9f87dc9839147cb01d3a534b0b372c804f68b5ff7ea75a912"
+  },
+  {
    "path": "runs/full/random/1/config.json",
    "bytes": 55,
    "sha256": "545c1ef3e7bc88ab10c5775b7a734a479131d5bc940ab1e708e24554c8201d83"
@@ -1509,6 +1560,16 @@
    "path": "runs/full/random/1/eval.json",
    "bytes": 2773,
    "sha256": "bd552349e1313bb3ad6ca958c9d7b3d422ef0c9a49ce2f51c7219ede6b3a0466"
+  },
+  {
+   "path": "runs/full/random/1/eval_bn_none.json",
+   "bytes": 2751,
+   "sha256": "4f115ae449c852082059fd78b8534b90e48f71098d309c61f98d7d5efcff826b"
+  },
+  {
+   "path": "runs/full/random/1/eval_bn_test.json",
+   "bytes": 2762,
+   "sha256": "33f8f819788c16b5a17ee8a00abfdb2b1823595a205433a9904bf8313e73a931"
   },
   {
    "path": "runs/full/random/1/metrics.jsonl",
@@ -1606,6 +1667,16 @@
    "sha256": "e6d85da2db03ef492ad45949c42d0f73e3bc232f8701097c8ff6d0bfdb9ad16e"
   },
   {
+   "path": "runs/full/random_blur/0/attacks.json",
+   "bytes": 426,
+   "sha256": "adc3e88c46f5cc46326a6df4d90dec7fe70acbe59c22ce147711b21784b064e2"
+  },
+  {
+   "path": "runs/full/random_blur/0/bn_contrast.json",
+   "bytes": 1740,
+   "sha256": "69397379b790be02cf2308a23a3d096a460d4add60f3450fcd9c8bab3329bdf4"
+  },
+  {
    "path": "runs/full/random_blur/0/config.json",
    "bytes": 60,
    "sha256": "b6c27408f63f09986be7a1cd75b82ac60b2d4b496ba49b1f234a9f2d5c7ea024"
@@ -1614,6 +1685,16 @@
    "path": "runs/full/random_blur/0/eval.json",
    "bytes": 2810,
    "sha256": "fa66a41b9dacf3b4677bc80e4697c46dde0a499880cd08fe1e2df504366ffcff"
+  },
+  {
+   "path": "runs/full/random_blur/0/eval_bn_none.json",
+   "bytes": 2755,
+   "sha256": "8c53e1cf15303569acf03d6d4d1b7eb1c5f14f2191b0dea21f11caef42e414cf"
+  },
+  {
+   "path": "runs/full/random_blur/0/eval_bn_test.json",
+   "bytes": 2748,
+   "sha256": "b88117f9cc972b63317bd8a69ea6b4433ec411cd1dc1c513e618474de05c905d"
   },
   {
    "path": "runs/full/random_blur/0/metrics.jsonl",
@@ -1631,6 +1712,16 @@
    "sha256": "2dfd05dc5c16ee8f0cf5ef14e24aaa877a5f9841979e895985347d70b81c97a8"
   },
   {
+   "path": "runs/full/random_blur/1/attacks.json",
+   "bytes": 426,
+   "sha256": "5d277a426b391d8e89f1c4787203f2e3e7469b599391a305d638f61493931a06"
+  },
+  {
+   "path": "runs/full/random_blur/1/bn_contrast.json",
+   "bytes": 1742,
+   "sha256": "8dff9a15cf696779c5f37a7acfa434a12b3de6308661cb40244a94e885204092"
+  },
+  {
    "path": "runs/full/random_blur/1/config.json",
    "bytes": 60,
    "sha256": "cfdffd8b8eef4a41e0632f9ab0cace80b31aecec661ca8377374afae0588d456"
@@ -1639,6 +1730,16 @@
    "path": "runs/full/random_blur/1/eval.json",
    "bytes": 2808,
    "sha256": "2347def49ba3cf8fbcde4fc93db78758200fa52b799c0602b53654a507bb6b60"
+  },
+  {
+   "path": "runs/full/random_blur/1/eval_bn_none.json",
+   "bytes": 2736,
+   "sha256": "786e630b61d1cc34bd27ad788fd8471e424e32f51d4e1c4b951d7211c89c4ee5"
+  },
+  {
+   "path": "runs/full/random_blur/1/eval_bn_test.json",
+   "bytes": 2717,
+   "sha256": "bdc73565ed4a594c2fb758f37c0f1010c52ae46a6cc6a3ac39365d33e71d0dcf"
   },
   {
    "path": "runs/full/random_blur/1/metrics.jsonl",
@@ -1731,6 +1832,16 @@
    "sha256": "4723bc2ae9f87a0ef9ad4a9c73bce04010a37d8fd4a40930e90d23e6e01b29f1"
   },
   {
+   "path": "runs/full/random_image/0/attacks.json",
+   "bytes": 426,
+   "sha256": "ef9f9ad0a058de45932c9953b7601715bd640078cb60d46ae5a250fcdd9a739f"
+  },
+  {
+   "path": "runs/full/random_image/0/bn_contrast.json",
+   "bytes": 1736,
+   "sha256": "ef771b6081f2fb945608b23e73454e90781cb2522350c1a63b30c573a6aec9c2"
+  },
+  {
    "path": "runs/full/random_image/0/config.json",
    "bytes": 61,
    "sha256": "4c57ce374789c74769920da663b008bc8b2ad1fa0ce2614903e5b270b8c876cb"
@@ -1739,6 +1850,16 @@
    "path": "runs/full/random_image/0/eval.json",
    "bytes": 2744,
    "sha256": "134e6873080b9ed85c7b3cdd3f38e9c85588094ab9ce6d5f31efa5d5b7cf7248"
+  },
+  {
+   "path": "runs/full/random_image/0/eval_bn_none.json",
+   "bytes": 2724,
+   "sha256": "95fe7709f3153db9ef46a0afa6af797d99a2c477c606b1090b435d9a22b49309"
+  },
+  {
+   "path": "runs/full/random_image/0/eval_bn_test.json",
+   "bytes": 2774,
+   "sha256": "6dce8c4f716e10425137859d7eaf272760c44002c6a482df1c2115c37058cecd"
   },
   {
    "path": "runs/full/random_image/0/metrics.jsonl",
@@ -1756,6 +1877,16 @@
    "sha256": "145e9b785bf06b1b5fc1f51f5d44dc2330af5cacc489857f8fc513692330fe0a"
   },
   {
+   "path": "runs/full/random_image/1/attacks.json",
+   "bytes": 429,
+   "sha256": "ba768e279a8ed2dc365d2e62eea3285a201adc41b0a4c64ae8d57f53fb9d5008"
+  },
+  {
+   "path": "runs/full/random_image/1/bn_contrast.json",
+   "bytes": 1737,
+   "sha256": "cf10555a54d42bc94c09f30431d26579e044e06bdf1d516c6638244d37657850"
+  },
+  {
    "path": "runs/full/random_image/1/config.json",
    "bytes": 61,
    "sha256": "adfac83c456c4c733e4e9c1c137fef6f529f213cb70b22703650e0215c869884"
@@ -1764,6 +1895,16 @@
    "path": "runs/full/random_image/1/eval.json",
    "bytes": 2739,
    "sha256": "0209ec5c9c731506b6eb70e5d75c478bba2df622c309b7f947e7797f3e8de887"
+  },
+  {
+   "path": "runs/full/random_image/1/eval_bn_none.json",
+   "bytes": 2773,
+   "sha256": "e47ffbea5b9da7c5673a7ca1dcd0c97f71e51279da0f374c4082dda14641cc10"
+  },
+  {
+   "path": "runs/full/random_image/1/eval_bn_test.json",
+   "bytes": 2754,
+   "sha256": "c15753665236de1bd1d440e898bdc3a4550610545688ad7f9bcfdce9e3a5ab3b"
   },
   {
    "path": "runs/full/random_image/1/metrics.jsonl",
@@ -1856,6 +1997,16 @@
    "sha256": "cf2388332d2bc630780c80950f60084cebe896ea8f39e2e7aeddbd1b30f48de8"
   },
   {
+   "path": "runs/full/reverse/0/attacks.json",
+   "bytes": 414,
+   "sha256": "d6b199261e4e2e18aab6df3d8481fb79d08a012f2e17396512f85207a09a62ac"
+  },
+  {
+   "path": "runs/full/reverse/0/bn_contrast.json",
+   "bytes": 1733,
+   "sha256": "da1bfa371eb1ad454a9dd3c2bb24ed0c35144e90e34cd5584b46a39e345e6a8a"
+  },
+  {
    "path": "runs/full/reverse/0/config.json",
    "bytes": 56,
    "sha256": "41975e0faec3f973c7ef6e25b1ef1909e49e4ed75753871ca87d9067d93393ab"
@@ -1864,6 +2015,16 @@
    "path": "runs/full/reverse/0/eval.json",
    "bytes": 2738,
    "sha256": "38ba044b19a980065bd61c500fc55b51fee2af370ab5abcb492d1c1143c9fae4"
+  },
+  {
+   "path": "runs/full/reverse/0/eval_bn_none.json",
+   "bytes": 2771,
+   "sha256": "1467217acf21795588462ae518ef2bef5c828cf16e58ef9e69fe81d8abd2b3db"
+  },
+  {
+   "path": "runs/full/reverse/0/eval_bn_test.json",
+   "bytes": 2765,
+   "sha256": "0b655cc985d0e6fe718d12d81da3131501264ee2771cc8d7f96f2cb4703ed6fd"
   },
   {
    "path": "runs/full/reverse/0/metrics.jsonl",
@@ -1881,6 +2042,16 @@
    "sha256": "cf2388332d2bc630780c80950f60084cebe896ea8f39e2e7aeddbd1b30f48de8"
   },
   {
+   "path": "runs/full/reverse/1/attacks.json",
+   "bytes": 414,
+   "sha256": "3c274011e84c951dadb3977da7883a9b6021e08b911b1031f6723b6696a81327"
+  },
+  {
+   "path": "runs/full/reverse/1/bn_contrast.json",
+   "bytes": 1733,
+   "sha256": "6a71b0d5304fff9b0dfe25f670f4622ba5ee1cdd978a290a347fb8620e6cf8b4"
+  },
+  {
    "path": "runs/full/reverse/1/config.json",
    "bytes": 56,
    "sha256": "b1fec012b7576ebbd56ec8abe0c3224afd9657da5a1f348b1cd8921b1d053a41"
@@ -1889,6 +2060,16 @@
    "path": "runs/full/reverse/1/eval.json",
    "bytes": 2734,
    "sha256": "3bb0bd0035a31ce2062c533d3327fb0ebc9d24c84723f17903de2b6b7e626cf1"
+  },
+  {
+   "path": "runs/full/reverse/1/eval_bn_none.json",
+   "bytes": 2743,
+   "sha256": "bc8ec8cd36c73d7def7937e2e5ae09421f02ff81b10ce388effcbad3dd3215e6"
+  },
+  {
+   "path": "runs/full/reverse/1/eval_bn_test.json",
+   "bytes": 2732,
+   "sha256": "26cfaeda9878023c737496b953e8704246abd915b5aeddd53e6ff077f057f5a3"
   },
   {
    "path": "runs/full/reverse/1/metrics.jsonl",
@@ -1981,6 +2162,16 @@
    "sha256": "21ba67816fb7f36211eaaee733354e1b40cb59ec1381e91d6ad39c65a728111e"
   },
   {
+   "path": "runs/full/sharp/0/attacks.json",
+   "bytes": 418,
+   "sha256": "cfe1ee0c08290d40958af43a91b48c2421df77e2e95ab5b38f24fbf97df5367d"
+  },
+  {
+   "path": "runs/full/sharp/0/bn_contrast.json",
+   "bytes": 1730,
+   "sha256": "16eaf76fffe2c185963b62177eddd976fb167d3f58d487381054517e366e773d"
+  },
+  {
    "path": "runs/full/sharp/0/config.json",
    "bytes": 54,
    "sha256": "eba8ccc4c11bc9073db49f4be033aa5465c44c78c225d667226037dc7da4205c"
@@ -1989,6 +2180,16 @@
    "path": "runs/full/sharp/0/eval.json",
    "bytes": 2727,
    "sha256": "d880d672db09f71789f6a51a7e0aba09dd0470e0f8f855867f696b9db4dfd7dd"
+  },
+  {
+   "path": "runs/full/sharp/0/eval_bn_none.json",
+   "bytes": 2737,
+   "sha256": "d9faf7bf187ec0559f047e18d0b6fb9838a706c32b7c036ec5e868eeb46432f2"
+  },
+  {
+   "path": "runs/full/sharp/0/eval_bn_test.json",
+   "bytes": 2758,
+   "sha256": "5473149037af845bea9c9f69d7f7944e8d7432074f21f8eea23e95f75fdbf77f"
   },
   {
    "path": "runs/full/sharp/0/metrics.jsonl",
@@ -2006,6 +2207,16 @@
    "sha256": "21ba67816fb7f36211eaaee733354e1b40cb59ec1381e91d6ad39c65a728111e"
   },
   {
+   "path": "runs/full/sharp/1/attacks.json",
+   "bytes": 417,
+   "sha256": "4543224fc99063269e86d72df42c4b2ff922a69cc4336b892fba006478a1216f"
+  },
+  {
+   "path": "runs/full/sharp/1/bn_contrast.json",
+   "bytes": 1728,
+   "sha256": "bb73a74fb2b5d8a5737c3ad889af4dc00784f6784426fca4d888ab8227a78ad9"
+  },
+  {
    "path": "runs/full/sharp/1/config.json",
    "bytes": 54,
    "sha256": "624672cbf8008b111ce31e6e15176b2027df580d207476b2f462b4c54be0fde1"
@@ -2014,6 +2225,16 @@
    "path": "runs/full/sharp/1/eval.json",
    "bytes": 2781,
    "sha256": "06a7bca1dc8b0f9a73cb1b476bc988ae2a3b8f7f0969ab3c78409c38a5b7c125"
+  },
+  {
+   "path": "runs/full/sharp/1/eval_bn_none.json",
+   "bytes": 2742,
+   "sha256": "d992f4ba6ea2792c5783a6b7ef73e9a640a9b606888f4553065567163068916e"
+  },
+  {
+   "path": "runs/full/sharp/1/eval_bn_test.json",
+   "bytes": 2745,
+   "sha256": "7009f4ddd2080b0631ad1bfd8627d5822b4e9c6e6bbe1018a0243cd5bd8dc47e"
   },
   {
    "path": "runs/full/sharp/1/metrics.jsonl",
@@ -2106,6 +2327,16 @@
    "sha256": "6956d8b958b24ae042dc57c2293540c1298c5359986b0b36819d67557dbdf836"
   },
   {
+   "path": "runs/full/shuffled/0/attacks.json",
+   "bytes": 562,
+   "sha256": "afccd193c99010cbc1521d19173d2229409a8078d24a01a092ec27e659348f29"
+  },
+  {
+   "path": "runs/full/shuffled/0/bn_contrast.json",
+   "bytes": 1736,
+   "sha256": "fab2aacf1d07ac80b9b092102cf0d4b03af566273a031ad2005eb11951ffc621"
+  },
+  {
    "path": "runs/full/shuffled/0/config.json",
    "bytes": 148,
    "sha256": "1988050e31365006ec89b5d3f0a1f23e40a1c5ef962d03b1979c6e300dc8bbf6"
@@ -2114,6 +2345,16 @@
    "path": "runs/full/shuffled/0/eval.json",
    "bytes": 2739,
    "sha256": "ad62caaff470fea5cdd6575fb456c09b20b4e4931bad28f2269fa1e0a3596746"
+  },
+  {
+   "path": "runs/full/shuffled/0/eval_bn_none.json",
+   "bytes": 2730,
+   "sha256": "fe598c909aff96784242053a3de14e5fdfacb3c61dbc5bdc49a3eb3e046b8aa4"
+  },
+  {
+   "path": "runs/full/shuffled/0/eval_bn_test.json",
+   "bytes": 2748,
+   "sha256": "8f178dad7dcbdf50ac028495e687b7d5ccae40c468fc5926c73d7dc49c5f8489"
   },
   {
    "path": "runs/full/shuffled/0/metrics.jsonl",
@@ -2131,6 +2372,16 @@
    "sha256": "95c1eab9f2e41f32ff240b265fb4dea470bc11754ab8e1c5be98131db331e9a4"
   },
   {
+   "path": "runs/full/shuffled/1/attacks.json",
+   "bytes": 560,
+   "sha256": "222dc74f88cb6d517d52a45371107d719d15dbfa7501c8118b6d74d2454ef272"
+  },
+  {
+   "path": "runs/full/shuffled/1/bn_contrast.json",
+   "bytes": 1735,
+   "sha256": "7b80780865b8ce8179eee352c4a33f33d9c53e20ad69731b4f9ebc2642670e50"
+  },
+  {
    "path": "runs/full/shuffled/1/config.json",
    "bytes": 148,
    "sha256": "4ef8c39fa4998c4c6deecfb8b48728283d3e6e52b92a284351f5b88974ede2f5"
@@ -2139,6 +2390,16 @@
    "path": "runs/full/shuffled/1/eval.json",
    "bytes": 2793,
    "sha256": "6fe16d9ea659b8331481946dc5befb949d675a72ae39651391c47bc79525a74f"
+  },
+  {
+   "path": "runs/full/shuffled/1/eval_bn_none.json",
+   "bytes": 2741,
+   "sha256": "a4b29838bbae4c9fbb442fd52be88a0fd8736af0f793ab88d3148bf8b93a358f"
+  },
+  {
+   "path": "runs/full/shuffled/1/eval_bn_test.json",
+   "bytes": 2719,
+   "sha256": "e9d464acf25c9048ef2b9d13343922f27f3acbadb54b495bb981d8b9a84d58d0"
   },
   {
    "path": "runs/full/shuffled/1/metrics.jsonl",
@@ -2231,6 +2492,16 @@
    "sha256": "7abb92e5b1d4bdd4741e6a2c636100aa572eea962103368b218632ddf438af48"
   },
   {
+   "path": "runs/full/shuffled_staircase/0/attacks.json",
+   "bytes": 570,
+   "sha256": "c548815f2e8856f4f802b4c1fe021c3d862b687c68e06d7039a14cd5c2d8c8cb"
+  },
+  {
+   "path": "runs/full/shuffled_staircase/0/bn_contrast.json",
+   "bytes": 1748,
+   "sha256": "1b47bb206f66dfcc8ada58aac70bdac9f2c9a4950a5a0c6b9e62f6de163f0e37"
+  },
+  {
    "path": "runs/full/shuffled_staircase/0/config.json",
    "bytes": 67,
    "sha256": "f91dd07a3cad1c365d93a45e04417c2ac3e26ecde2de83a58503e6fc1e93af6e"
@@ -2239,6 +2510,16 @@
    "path": "runs/full/shuffled_staircase/0/eval.json",
    "bytes": 2806,
    "sha256": "2f74507ff1cd92f87e61335dddb8215166e098574d4fff58cf45ed52fd79d152"
+  },
+  {
+   "path": "runs/full/shuffled_staircase/0/eval_bn_none.json",
+   "bytes": 2786,
+   "sha256": "8aaf5785faafb15ffd012a180d9bbaf17216e6505938a935cc8bba7e1b39f9b8"
+  },
+  {
+   "path": "runs/full/shuffled_staircase/0/eval_bn_test.json",
+   "bytes": 2686,
+   "sha256": "c97146b421aa9707d4a082df82c3068fa0c5c15852ac967b4f2148fefb03fa81"
   },
   {
    "path": "runs/full/shuffled_staircase/0/metrics.jsonl",
@@ -2256,6 +2537,16 @@
    "sha256": "195d0519ec49f646e722768876a032bc6b49054f486698c4bdc3cfb8479a341a"
   },
   {
+   "path": "runs/full/shuffled_staircase/1/attacks.json",
+   "bytes": 572,
+   "sha256": "a6ae99cb9eb8dbd4d7d63d66663cf40f82440c4df0ca270b203d7fa27086c42d"
+  },
+  {
+   "path": "runs/full/shuffled_staircase/1/bn_contrast.json",
+   "bytes": 1747,
+   "sha256": "43bc7b58fc992b405c6db31261dff66a1c23296e868474317c26b385ba5cff0a"
+  },
+  {
    "path": "runs/full/shuffled_staircase/1/config.json",
    "bytes": 67,
    "sha256": "798432063c819dbfacf62f391e07542aec7ecf72dfa5c4e382ef913fc299a167"
@@ -2264,6 +2555,16 @@
    "path": "runs/full/shuffled_staircase/1/eval.json",
    "bytes": 2765,
    "sha256": "e3ea0ca6d03dc5e72149902d624e330a777477604498aeedbdc0f9d02a10bca0"
+  },
+  {
+   "path": "runs/full/shuffled_staircase/1/eval_bn_none.json",
+   "bytes": 2794,
+   "sha256": "6b6d591ee60ad6315ea71a1bcfd75e250d27afc55556a09cfb863df1bf62fed9"
+  },
+  {
+   "path": "runs/full/shuffled_staircase/1/eval_bn_test.json",
+   "bytes": 2758,
+   "sha256": "8b5ad1d3d895f6b764926e9463f7bcf76aba4b9eab24bfeec626d8821109b234"
   },
   {
    "path": "runs/full/shuffled_staircase/1/metrics.jsonl",
@@ -2356,6 +2657,16 @@
    "sha256": "faecf7f030c227e4612d7060fe83ac148b1ef819eb5d2409353a33d6ca2d762e"
   },
   {
+   "path": "runs/full/staircase/0/attacks.json",
+   "bytes": 559,
+   "sha256": "51ebbf0f4cfc30da2d1454beb4e098f94b822bd5ab6db8bb63d9a0c12ffa85a1"
+  },
+  {
+   "path": "runs/full/staircase/0/bn_contrast.json",
+   "bytes": 1733,
+   "sha256": "7860dccd7328087b370b51462b82c723b6561eae1631a8cf9f6d3b60c636d6c3"
+  },
+  {
    "path": "runs/full/staircase/0/config.json",
    "bytes": 58,
    "sha256": "ba5119da0862d246d740748cbb418aa10d888af679e2d0a22646812bafd3dbb3"
@@ -2364,6 +2675,16 @@
    "path": "runs/full/staircase/0/eval.json",
    "bytes": 2777,
    "sha256": "5bdddc1ecb640a3fd3732aea080f1d2f89856c6300beef601928860738bab0cc"
+  },
+  {
+   "path": "runs/full/staircase/0/eval_bn_none.json",
+   "bytes": 2765,
+   "sha256": "421890e8161ae4f1614123a9c396844f120807c1e6aebc6d86a80d874dabd6d4"
+  },
+  {
+   "path": "runs/full/staircase/0/eval_bn_test.json",
+   "bytes": 2755,
+   "sha256": "136fc5c6b3fbb76cf7672272c05b7cd335bf2e3f4be00ef09f1b26f3b9275b06"
   },
   {
    "path": "runs/full/staircase/0/metrics.jsonl",
@@ -2381,6 +2702,16 @@
    "sha256": "faecf7f030c227e4612d7060fe83ac148b1ef819eb5d2409353a33d6ca2d762e"
   },
   {
+   "path": "runs/full/staircase/1/attacks.json",
+   "bytes": 559,
+   "sha256": "06f8ac874e85ce71123ee301db5da89304108dd49fb70d03e2363200c3a5f102"
+  },
+  {
+   "path": "runs/full/staircase/1/bn_contrast.json",
+   "bytes": 1740,
+   "sha256": "af3bdcb628fdd8513989e838869b3c4e4741f46c4a6275e70d01e749aa6e4e0f"
+  },
+  {
    "path": "runs/full/staircase/1/config.json",
    "bytes": 58,
    "sha256": "9af267e3b6ba067f4996b68e261022891da0c8bbeba64a106d9a78935846043e"
@@ -2389,6 +2720,16 @@
    "path": "runs/full/staircase/1/eval.json",
    "bytes": 2774,
    "sha256": "07469db48bf15dc956818de3cde28523ffa166edbad5066da07729017bd9afba"
+  },
+  {
+   "path": "runs/full/staircase/1/eval_bn_none.json",
+   "bytes": 2788,
+   "sha256": "691582d81e295c26e730f532ea68ecb543c17defea0b3ecc984ea3ebf17b4cd7"
+  },
+  {
+   "path": "runs/full/staircase/1/eval_bn_test.json",
+   "bytes": 2741,
+   "sha256": "6b6fd416c2a9978568a9947c66473926cdbcdc61aedbe9254ce1605396600cc9"
   },
   {
    "path": "runs/full/staircase/1/metrics.jsonl",
@@ -2481,6 +2822,16 @@
    "sha256": "eaff4de11b92911ac194d68f72cda879df5372c8ecef42b9cfee6c2baa60b728"
   },
   {
+   "path": "runs/full/teacher_alp/0/attacks.json",
+   "bytes": 566,
+   "sha256": "3a0d6c6cb634c5eaad3dad6a51697792ff531134d083f08e3fcd084aa11430ee"
+  },
+  {
+   "path": "runs/full/teacher_alp/0/bn_contrast.json",
+   "bytes": 1739,
+   "sha256": "63ee08972fd1d932e69e533e5b888fab543adf83d31b87fa64d838281e3f7332"
+  },
+  {
    "path": "runs/full/teacher_alp/0/config.json",
    "bytes": 52,
    "sha256": "da652055763a796aade003ae0cf217891043891b6166b51cf81ca256c62ff4e1"
@@ -2489,6 +2840,16 @@
    "path": "runs/full/teacher_alp/0/eval.json",
    "bytes": 2798,
    "sha256": "76bf20fdad40ce332f0b8c61372cc2ae33e88093e79d2b232f8253bf6e78b5c5"
+  },
+  {
+   "path": "runs/full/teacher_alp/0/eval_bn_none.json",
+   "bytes": 2794,
+   "sha256": "5d969ed9b7550d15a19b8d05e240fcdef2993e21e5af0cf57db47e82e928d7cb"
+  },
+  {
+   "path": "runs/full/teacher_alp/0/eval_bn_test.json",
+   "bytes": 2812,
+   "sha256": "a7084fd2426dd080c30b9efede699c66799ec8b60dfd14f0b11cb68f008b0d53"
   },
   {
    "path": "runs/full/teacher_alp/0/metrics.jsonl",
@@ -2511,6 +2872,16 @@
    "sha256": "314d77031fa8a4dfe5de63703b2142613fa1f67fc6a34e516dc2a1cb366803f0"
   },
   {
+   "path": "runs/full/teacher_alp/1/attacks.json",
+   "bytes": 564,
+   "sha256": "bc6aca746aafb238e9ac4111f49005fd4d7c9ba267f0adf63503d9944e61aaf7"
+  },
+  {
+   "path": "runs/full/teacher_alp/1/bn_contrast.json",
+   "bytes": 1729,
+   "sha256": "4c9a98182bc74aad44b4a44243fe9078774bc00c4b391df09a5312fa0a724944"
+  },
+  {
    "path": "runs/full/teacher_alp/1/config.json",
    "bytes": 52,
    "sha256": "ae55a5fd6d21e4d3e18192fafac6a0efa0a8ed31409d68204cff4e0a6c2a3a2c"
@@ -2519,6 +2890,16 @@
    "path": "runs/full/teacher_alp/1/eval.json",
    "bytes": 2799,
    "sha256": "78970789db45de334e32bcb6bae3beaa97427f29634a0f80bfaebbc36e356d7e"
+  },
+  {
+   "path": "runs/full/teacher_alp/1/eval_bn_none.json",
+   "bytes": 2772,
+   "sha256": "ac7b9d553ff8bffd803a9b0ae963b87172604956a32ce577ead7e7e5cdf1a80b"
+  },
+  {
+   "path": "runs/full/teacher_alp/1/eval_bn_test.json",
+   "bytes": 2816,
+   "sha256": "bf80568bb859b6377c803f6560f3a6fcf4214467eb0403dff8cd6f7a6cef9214"
   },
   {
    "path": "runs/full/teacher_alp/1/metrics.jsonl",
@@ -2631,6 +3012,16 @@
    "sha256": "7accd95477425dd542650fd0b13ac8964cee41e553583f2c1150c6d75e7a7d40"
   },
   {
+   "path": "runs/full/teacher_pg/0/attacks.json",
+   "bytes": 566,
+   "sha256": "5ab8a52ae6c58c9ab4f91c02a5870cb93dcddde7361b3710d8bb3d37d6e38a47"
+  },
+  {
+   "path": "runs/full/teacher_pg/0/bn_contrast.json",
+   "bytes": 1741,
+   "sha256": "05ecf8ed97ce43847bf526e222cf31d56ab772d95b0f630892807763f75f372d"
+  },
+  {
    "path": "runs/full/teacher_pg/0/config.json",
    "bytes": 73,
    "sha256": "e51aebcbc4597a47f1abd7743cdeef52da087f29a9a414406d43c6ac0e25b483"
@@ -2639,6 +3030,16 @@
    "path": "runs/full/teacher_pg/0/eval.json",
    "bytes": 2768,
    "sha256": "73f7eb5557c361550f7c7c230a54c3683a41970de1bacd95b1b9ed48b00768b2"
+  },
+  {
+   "path": "runs/full/teacher_pg/0/eval_bn_none.json",
+   "bytes": 2733,
+   "sha256": "173f45da43c4881c5890e2f88e46e49933f3416fe4f97a75a896e83c7f269c94"
+  },
+  {
+   "path": "runs/full/teacher_pg/0/eval_bn_test.json",
+   "bytes": 2759,
+   "sha256": "4088a451e1fd5df3ad42bc8ac806023af453989667341e555064a1a0b7de7388"
   },
   {
    "path": "runs/full/teacher_pg/0/metrics.jsonl",
@@ -2661,6 +3062,16 @@
    "sha256": "1f5937f8ce1b9747505baf616aabfc8e40781a85a8d1b1fe3903e86e41560f1e"
   },
   {
+   "path": "runs/full/teacher_pg/1/attacks.json",
+   "bytes": 563,
+   "sha256": "546e5121cb749e06766dbe992d0100214dec84f901b6e628f668501d839c6bab"
+  },
+  {
+   "path": "runs/full/teacher_pg/1/bn_contrast.json",
+   "bytes": 1741,
+   "sha256": "ffa2e5a4e24ed9814f197512fe0039dca5c9f0cc7e25de65602931e43f2c1ed8"
+  },
+  {
    "path": "runs/full/teacher_pg/1/config.json",
    "bytes": 73,
    "sha256": "d705ddabafd15889bf351594b14dcf1e472d59ec0e37f83e7efbbbcf87785fbc"
@@ -2669,6 +3080,16 @@
    "path": "runs/full/teacher_pg/1/eval.json",
    "bytes": 2808,
    "sha256": "857efe4c648d3a4261c3d70dd8cdcbd97eea791c483fa69fd6dfade63ad08cd2"
+  },
+  {
+   "path": "runs/full/teacher_pg/1/eval_bn_none.json",
+   "bytes": 2744,
+   "sha256": "381d6ac60b5eecd9145ec1e0a1978363bbed05286d8f9f0888529a391b005292"
+  },
+  {
+   "path": "runs/full/teacher_pg/1/eval_bn_test.json",
+   "bytes": 2793,
+   "sha256": "7d6b722a7e7e52c5dc702fe8443d0a2ec65f6ecc63cf1b6d1703dd1e2ad56772"
   },
   {
    "path": "runs/full/teacher_pg/1/metrics.jsonl",
@@ -2786,6 +3207,16 @@
    "sha256": "26fd69fde4631e9d81102ef63f9ef7e1021d02f565202214da75b3e4c882b6c3"
   },
   {
+   "path": "runs/full/teacher_pg_image/0/attacks.json",
+   "bytes": 567,
+   "sha256": "d0b852019190a3fe5cf753a4504fa79f19b5d85f702ef59bbbf87eeb1a47ca79"
+  },
+  {
+   "path": "runs/full/teacher_pg_image/0/bn_contrast.json",
+   "bytes": 1742,
+   "sha256": "f13ff6ce3a025bf8f536a9262558e453340c37ee642004275e1945518ba59e3a"
+  },
+  {
    "path": "runs/full/teacher_pg_image/0/config.json",
    "bytes": 79,
    "sha256": "05ffc338321b8908e2e53115113c992dc66bdab55801410550c18a5d699ddd2a"
@@ -2794,6 +3225,16 @@
    "path": "runs/full/teacher_pg_image/0/eval.json",
    "bytes": 2765,
    "sha256": "eb167a59aad5d0092426917194a75825cd38206e96b2ab6c3596bbb3120ceb45"
+  },
+  {
+   "path": "runs/full/teacher_pg_image/0/eval_bn_none.json",
+   "bytes": 2721,
+   "sha256": "07f46085b38905c2ad38f461d1e4a22633a0c18325a3fa5d952073759699770a"
+  },
+  {
+   "path": "runs/full/teacher_pg_image/0/eval_bn_test.json",
+   "bytes": 2770,
+   "sha256": "d7712125e3fb982dee4573b198ea43a209dc615f2b86bbcf5d23cd886754611a"
   },
   {
    "path": "runs/full/teacher_pg_image/0/metrics.jsonl",
@@ -2816,6 +3257,16 @@
    "sha256": "f4291e7f773475b03a4601e2da0dc3bc3c62038e9d20d79c66d1576449217620"
   },
   {
+   "path": "runs/full/teacher_pg_image/1/attacks.json",
+   "bytes": 566,
+   "sha256": "35bbb441bbc5637a56bcc23858752b7ad26960513074cd58144456738ab5c1b7"
+  },
+  {
+   "path": "runs/full/teacher_pg_image/1/bn_contrast.json",
+   "bytes": 1739,
+   "sha256": "fd23eaf0bff1937bd33685cee8399b2686c64ec0fd7b18eb7de059625afd44a0"
+  },
+  {
    "path": "runs/full/teacher_pg_image/1/config.json",
    "bytes": 79,
    "sha256": "7d8e2d6ac504fc113aa5a339e6e0184e73314f1f2dda5667a24a0f0e7bfca383"
@@ -2824,6 +3275,16 @@
    "path": "runs/full/teacher_pg_image/1/eval.json",
    "bytes": 2825,
    "sha256": "674e6c210b268e58e804f303b0bedd4d3bbd59386ac416b755a5579a24385017"
+  },
+  {
+   "path": "runs/full/teacher_pg_image/1/eval_bn_none.json",
+   "bytes": 2749,
+   "sha256": "5efcfee9529a603f4413db2a9718420303ff6f01ddd603511a90919f5dd44167"
+  },
+  {
+   "path": "runs/full/teacher_pg_image/1/eval_bn_test.json",
+   "bytes": 2757,
+   "sha256": "2ae0f99b276aaf96e0bd8bb2b4a703ece02991fe96e708711eb54e463fa5e2e6"
   },
   {
    "path": "runs/full/teacher_pg_image/1/metrics.jsonl",
@@ -2936,6 +3397,16 @@
    "sha256": "16289a76984f047ad2b0fb7286eb057b9ffef4a59f6c72e7a0feafd35722df29"
   },
   {
+   "path": "runs/full/teacher_rpg/0/attacks.json",
+   "bytes": 561,
+   "sha256": "23aea2c5272a9648f76ccd9f543f8bd7eb641b9be965f3d702400e7a82ac90b7"
+  },
+  {
+   "path": "runs/full/teacher_rpg/0/bn_contrast.json",
+   "bytes": 1738,
+   "sha256": "01808337475f84c9aae858008ac82dc9f05780ebf51ab926d12f4d627ccde45e"
+  },
+  {
    "path": "runs/full/teacher_rpg/0/config.json",
    "bytes": 74,
    "sha256": "673877b5cbc7f515fa0935e6deb3e870085da84f3e806afa4c8b5d82727d6fa5"
@@ -2944,6 +3415,16 @@
    "path": "runs/full/teacher_rpg/0/eval.json",
    "bytes": 2728,
    "sha256": "6c41c6762820607a716d6fc26e56bcb72876c9e49ea27152a1b4753e61d06a17"
+  },
+  {
+   "path": "runs/full/teacher_rpg/0/eval_bn_none.json",
+   "bytes": 2765,
+   "sha256": "5481263c9fe46c376ebab06e05eecd9c0eb28435849a6a4dbe1f1e06e58d27e8"
+  },
+  {
+   "path": "runs/full/teacher_rpg/0/eval_bn_test.json",
+   "bytes": 2790,
+   "sha256": "e06afb1627eab4ce6fd5695da89352c6942f3db5501b29ea69cc5f194edef1c7"
   },
   {
    "path": "runs/full/teacher_rpg/0/metrics.jsonl",
@@ -2966,6 +3447,16 @@
    "sha256": "2d22f9057787ace0049c051e547bf53199fd866959705d860aa4c9a059173d62"
   },
   {
+   "path": "runs/full/teacher_rpg/1/attacks.json",
+   "bytes": 563,
+   "sha256": "092d4e52a5b050b1624fee40408527e3483d701e9049a3563200fb0330ec7c47"
+  },
+  {
+   "path": "runs/full/teacher_rpg/1/bn_contrast.json",
+   "bytes": 1737,
+   "sha256": "7d7b43eb39de655216029d5519ea674b564fa14276dd0ded722f681d0966831c"
+  },
+  {
    "path": "runs/full/teacher_rpg/1/config.json",
    "bytes": 74,
    "sha256": "a4c1915285770cc04a466e2f6cba37ae7fba14869a8724c0a49cabe6e6462638"
@@ -2974,6 +3465,16 @@
    "path": "runs/full/teacher_rpg/1/eval.json",
    "bytes": 2782,
    "sha256": "cb76014ef926beca5e8d04ac1790143390db9bba269474309613914781655235"
+  },
+  {
+   "path": "runs/full/teacher_rpg/1/eval_bn_none.json",
+   "bytes": 2773,
+   "sha256": "74c98824dcd934401befd74f16861133709ff679b64e8adbd7fc709ed3c55f51"
+  },
+  {
+   "path": "runs/full/teacher_rpg/1/eval_bn_test.json",
+   "bytes": 2791,
+   "sha256": "85fc2022c72c62ba385e351ae24ea4a59f3440aa44b42c6c6586dc9e04629d60"
   },
   {
    "path": "runs/full/teacher_rpg/1/metrics.jsonl",
@@ -3091,6 +3592,16 @@
    "sha256": "9720b025db49bb707802de12d852df7177beb9b6b905956894b0cff0e330ca6c"
   },
   {
+   "path": "runs/full/teacher_rpg_image/0/attacks.json",
+   "bytes": 567,
+   "sha256": "775d4f83f179c6b9a483600d7d11c100d21a668d88424fe0c0be871274219a12"
+  },
+  {
+   "path": "runs/full/teacher_rpg_image/0/bn_contrast.json",
+   "bytes": 1741,
+   "sha256": "41d3be5e22740376e23ae2eba791173fa1d578cd5850d937a9584f8208b4eeb7"
+  },
+  {
    "path": "runs/full/teacher_rpg_image/0/config.json",
    "bytes": 80,
    "sha256": "bbb08330a7773203b25ee871220e023404735db59bceb1f476bf7810dcca199b"
@@ -3099,6 +3610,16 @@
    "path": "runs/full/teacher_rpg_image/0/eval.json",
    "bytes": 2798,
    "sha256": "4e67f78f35435e83c4e859bd14397f2cd7566cce77c677839b8cc3ca78a575b0"
+  },
+  {
+   "path": "runs/full/teacher_rpg_image/0/eval_bn_none.json",
+   "bytes": 2774,
+   "sha256": "70960e6c84f91deacff619d6ef3129a5cd99d8ff778ff8f1110efc2d4896f819"
+  },
+  {
+   "path": "runs/full/teacher_rpg_image/0/eval_bn_test.json",
+   "bytes": 2782,
+   "sha256": "971457f9832d954b01d3822d795bb44f044435c1399713a761024e3e10f15d78"
   },
   {
    "path": "runs/full/teacher_rpg_image/0/metrics.jsonl",
@@ -3121,6 +3642,16 @@
    "sha256": "057ce62dfac20f8b1e618d8bf11b087e7bfd23665236bbb3538370ced4d52a0d"
   },
   {
+   "path": "runs/full/teacher_rpg_image/1/attacks.json",
+   "bytes": 567,
+   "sha256": "e2676ebb38cbd4719d21046ba4bc3ffefe6c5a70f4e28b11870903a53e5a730e"
+  },
+  {
+   "path": "runs/full/teacher_rpg_image/1/bn_contrast.json",
+   "bytes": 1738,
+   "sha256": "eb563e12ce8d5fe3b1317b3211469e91e457078407ff6131d03d02c9c73e27ea"
+  },
+  {
    "path": "runs/full/teacher_rpg_image/1/config.json",
    "bytes": 80,
    "sha256": "07fbd14de3775ad00c52e59db38492c62948ab1d92f72e6b3bfee16f11acb9a0"
@@ -3129,6 +3660,16 @@
    "path": "runs/full/teacher_rpg_image/1/eval.json",
    "bytes": 2786,
    "sha256": "7ccf1eb24755113e58b9313252eb45c939b744d48c9e6711622d4b7fb5649f26"
+  },
+  {
+   "path": "runs/full/teacher_rpg_image/1/eval_bn_none.json",
+   "bytes": 2742,
+   "sha256": "c29048867a5fcd73fd3f64b140d3ebd8834b57723196c065c969d9e46bd18e69"
+  },
+  {
+   "path": "runs/full/teacher_rpg_image/1/eval_bn_test.json",
+   "bytes": 2807,
+   "sha256": "9d81b4a0167128bc4d94eb8d9a872b215acaf8c6e54930a72098629ba15137bd"
   },
   {
    "path": "runs/full/teacher_rpg_image/1/metrics.jsonl",
@@ -3241,6 +3782,16 @@
    "sha256": "a714911d0640081c8ebb0e09c63f2f8eab38f3e14bef6a8f6e8677fca3c13064"
   },
   {
+   "path": "runs/full/teacher_spg/0/attacks.json",
+   "bytes": 567,
+   "sha256": "9f2965faa08ea0b500367d7f75e6547649911c95203c8c0c327c76d37e8c7ac1"
+  },
+  {
+   "path": "runs/full/teacher_spg/0/bn_contrast.json",
+   "bytes": 1735,
+   "sha256": "945b4c22e380b6b730bea6a905d9c119d27191af1f5262ede9c9519ad179fc57"
+  },
+  {
    "path": "runs/full/teacher_spg/0/config.json",
    "bytes": 74,
    "sha256": "d7d036651d2e5b027719c876e4e976ce4bc25073d2ee63bb2b054f5b4d1d420c"
@@ -3249,6 +3800,16 @@
    "path": "runs/full/teacher_spg/0/eval.json",
    "bytes": 2804,
    "sha256": "5e4362cb5e8361d65269e0114dc9273b45279ec115fb91409381798608e0bf63"
+  },
+  {
+   "path": "runs/full/teacher_spg/0/eval_bn_none.json",
+   "bytes": 2738,
+   "sha256": "78a8da67cc5b4a4b464446113d9819cd7c79679c8327fc173fdba2bd08be8591"
+  },
+  {
+   "path": "runs/full/teacher_spg/0/eval_bn_test.json",
+   "bytes": 2744,
+   "sha256": "8be0b90260af65a3dfc50762e440e0f43a1463a99cd977256c7972cf4ae2db69"
   },
   {
    "path": "runs/full/teacher_spg/0/metrics.jsonl",
@@ -3271,6 +3832,16 @@
    "sha256": "80d953fe5ae2eb6025e0a0fd4bee37bec8ac8036f3a59bcb6352071da4e832f9"
   },
   {
+   "path": "runs/full/teacher_spg/1/attacks.json",
+   "bytes": 567,
+   "sha256": "b4bbcddb4002b8e3697cc1f460f9325c3a83a8e72e9a7c45334c53306d16fd46"
+  },
+  {
+   "path": "runs/full/teacher_spg/1/bn_contrast.json",
+   "bytes": 1732,
+   "sha256": "b5681b39e3b1e4cb55afb40fd52132165711f280aeeeb6300ea78921b9bb743e"
+  },
+  {
    "path": "runs/full/teacher_spg/1/config.json",
    "bytes": 74,
    "sha256": "313fc342fb501a3aa6db066d81699c23514ec22092fedc164ceb06acf1cc494c"
@@ -3279,6 +3850,16 @@
    "path": "runs/full/teacher_spg/1/eval.json",
    "bytes": 2799,
    "sha256": "4de90ef81f4c1b617dc369854ce76ff6a5207b3fc013f28784a371035206184d"
+  },
+  {
+   "path": "runs/full/teacher_spg/1/eval_bn_none.json",
+   "bytes": 2779,
+   "sha256": "e885c977f6f73fd4c105497a476dafc20844ec58cb23b569b8ce637e242b9594"
+  },
+  {
+   "path": "runs/full/teacher_spg/1/eval_bn_test.json",
+   "bytes": 2748,
+   "sha256": "2567ae64de3f67975a0023e875106bd3e080192a83c5d9d1ba681f3510b76b87"
   },
   {
    "path": "runs/full/teacher_spg/1/metrics.jsonl",
@@ -3391,6 +3972,16 @@
    "sha256": "a543c902ce1d4de3a245430ad546153f2b7b5495882cd9944b234c5b8c3eac24"
   },
   {
+   "path": "runs/full/teacher_tpg/0/attacks.json",
+   "bytes": 564,
+   "sha256": "39dc9e6d2df433e85ccb3ffb93f9442785476b5af498265fd99d1658376288aa"
+  },
+  {
+   "path": "runs/full/teacher_tpg/0/bn_contrast.json",
+   "bytes": 1739,
+   "sha256": "4c9b9ca8ba3f12068134020dcb0a55187cfccdb38cea10882303dc94bc2b3576"
+  },
+  {
    "path": "runs/full/teacher_tpg/0/config.json",
    "bytes": 74,
    "sha256": "aa7aca6f5d37c48d23e2e754f22f4de2fe4197267732bff55c907d63791753a9"
@@ -3399,6 +3990,16 @@
    "path": "runs/full/teacher_tpg/0/eval.json",
    "bytes": 2791,
    "sha256": "5515de132bd389e2cd887babd82f2119131abc65d81bdb44668e03b2f408c15f"
+  },
+  {
+   "path": "runs/full/teacher_tpg/0/eval_bn_none.json",
+   "bytes": 2801,
+   "sha256": "b715231c9db7291387edc4be683ea371ffb580b857ffdc10429bd3474cec2917"
+  },
+  {
+   "path": "runs/full/teacher_tpg/0/eval_bn_test.json",
+   "bytes": 2732,
+   "sha256": "39faa5844fb7cbb216b6dee70c34330d95aa6b81aff5a2bad472d5b5bec04d9d"
   },
   {
    "path": "runs/full/teacher_tpg/0/metrics.jsonl",
@@ -3421,6 +4022,16 @@
    "sha256": "7aeb08165611abdef0284e57ed8c4d6fa15844397d4e9b31088ab8998f1322d1"
   },
   {
+   "path": "runs/full/teacher_tpg/1/attacks.json",
+   "bytes": 566,
+   "sha256": "eb6ed06fd4c27edefae7faafb1e633482f83cc63dab79b446dcf11caeaef3564"
+  },
+  {
+   "path": "runs/full/teacher_tpg/1/bn_contrast.json",
+   "bytes": 1735,
+   "sha256": "111796531b504ada6bff0df026e316a6e2b1e2eb1f92b3ce0abef968105f5f29"
+  },
+  {
    "path": "runs/full/teacher_tpg/1/config.json",
    "bytes": 74,
    "sha256": "8d69d96a34b36ec883e7b5f0ed44a7e79f5da0de9ffe3f73cb8f146084cf9ebd"
@@ -3429,6 +4040,16 @@
    "path": "runs/full/teacher_tpg/1/eval.json",
    "bytes": 2742,
    "sha256": "140b15c27a1f1595a4d4093bd789fbc596ee3203001a62af9817203993c6439f"
+  },
+  {
+   "path": "runs/full/teacher_tpg/1/eval_bn_none.json",
+   "bytes": 2775,
+   "sha256": "83afffc936446e4405c496e137fd19e7c1fc389df8e8ada2860468f13ddccf79"
+  },
+  {
+   "path": "runs/full/teacher_tpg/1/eval_bn_test.json",
+   "bytes": 2778,
+   "sha256": "c9a6f9ccce48d4ecdf078311d8d2d326ec8450b09085f8657f7b58e602f7c799"
   },
   {
    "path": "runs/full/teacher_tpg/1/metrics.jsonl",
@@ -3546,6 +4167,11 @@
    "sha256": "b3859781da4e77ff3c19bc04ea935590a9d307e4b03cc6fe8f7524515ac303c1"
   },
   {
+   "path": "runs/short/random/3/bn_contrast.json",
+   "bytes": 1731,
+   "sha256": "67606050271f4c15089376071c73e4f504c51107206f9d64445e3a4585f6a6b5"
+  },
+  {
    "path": "runs/short/random/3/config.json",
    "bytes": 54,
    "sha256": "6ea02b9b3d993a67dac1bbc992a68c5c566e87e2008bb5cb5b2b566955443295"
@@ -3554,6 +4180,16 @@
    "path": "runs/short/random/3/eval.json",
    "bytes": 2747,
    "sha256": "e2d6dc026a0d129ed4f20661d42174e9647843814e732c6868e31c21f119705c"
+  },
+  {
+   "path": "runs/short/random/3/eval_bn_none.json",
+   "bytes": 2790,
+   "sha256": "1275a5681058df2c0eb69d875b1771404521459bce2f64ac8a2eb1a52b78bc04"
+  },
+  {
+   "path": "runs/short/random/3/eval_bn_test.json",
+   "bytes": 2741,
+   "sha256": "dafae2cacd19b1a318b630a98a4dfd138c081810e15db7c3e421bef4d7a850af"
   },
   {
    "path": "runs/short/random/3/metrics.jsonl",
@@ -3571,6 +4207,11 @@
    "sha256": "bcd8e3a49398de59a3acbb91bd893f8f9f7832fc430a52f17cc8d9d350211f56"
   },
   {
+   "path": "runs/short/random/4/bn_contrast.json",
+   "bytes": 1730,
+   "sha256": "cd846216ece964af7b3f57734eb046bcf1a9ef8195776fc36c0d7ddcecb0a1be"
+  },
+  {
    "path": "runs/short/random/4/config.json",
    "bytes": 54,
    "sha256": "25ef8e32d07bb321c50c78e448b089bfe338d6b8a024053509722793ebde0a3f"
@@ -3579,6 +4220,16 @@
    "path": "runs/short/random/4/eval.json",
    "bytes": 2781,
    "sha256": "3e2a0780f53adc406e3f45c04cc5cec1b9e08720432d75472e0b201788eef29f"
+  },
+  {
+   "path": "runs/short/random/4/eval_bn_none.json",
+   "bytes": 2712,
+   "sha256": "b16dfb0f6118393237c5e61d3501888bb9ccc1febfe4c2bfc63fa3ba5d3232b3"
+  },
+  {
+   "path": "runs/short/random/4/eval_bn_test.json",
+   "bytes": 2773,
+   "sha256": "1892ad0de1cf7016bc4b77704ff4aaea2cac85a96ddc2cd0e9f8ac6be4c7fdc1"
   },
   {
    "path": "runs/short/random/4/metrics.jsonl",
@@ -3646,6 +4297,11 @@
    "sha256": "37241b0894bd9fa5c09c4d0e6a54168c24aed03e3dc9043e2f9288b37d77e0a0"
   },
   {
+   "path": "runs/short/random_contrast/3/bn_contrast.json",
+   "bytes": 1745,
+   "sha256": "2ac72e61581f4e137bcaa50ac1ea7a3b4d91df27cd2fd346a03fb2153d571eb2"
+  },
+  {
    "path": "runs/short/random_contrast/3/config.json",
    "bytes": 63,
    "sha256": "caceeb2dd80f9292a365d26453e6169d2f813366eba7e6cf532f9df2f58050c3"
@@ -3654,6 +4310,16 @@
    "path": "runs/short/random_contrast/3/eval.json",
    "bytes": 2800,
    "sha256": "5659b04a818aff0989222d09938f73338a91a766a2ee84388e1c6dabadb46005"
+  },
+  {
+   "path": "runs/short/random_contrast/3/eval_bn_none.json",
+   "bytes": 2758,
+   "sha256": "914c22399f983a10d82231da1c83935754bce7adb1b044507226e3296103a14f"
+  },
+  {
+   "path": "runs/short/random_contrast/3/eval_bn_test.json",
+   "bytes": 2760,
+   "sha256": "d84113fc4a6e9557cbbb36feb4ea3069f7a7f5feba4e9e6aba7ea798f724bd0e"
   },
   {
    "path": "runs/short/random_contrast/3/metrics.jsonl",
@@ -3671,6 +4337,11 @@
    "sha256": "6c5bbfad6a9c786b3ff46fec11761e5efcaa21328b935518328a6820b947125f"
   },
   {
+   "path": "runs/short/random_contrast/4/bn_contrast.json",
+   "bytes": 1740,
+   "sha256": "9da4d583fe522fc4d9551a030a7ee2317d3108ef015fcdc05b138dfaabd460c3"
+  },
+  {
    "path": "runs/short/random_contrast/4/config.json",
    "bytes": 63,
    "sha256": "5395366abfcdc0223c36fdf9a031363724d32cf8b1abac93ada1dddbe399ce64"
@@ -3679,6 +4350,16 @@
    "path": "runs/short/random_contrast/4/eval.json",
    "bytes": 2778,
    "sha256": "38d86c058bdba941924e20d06fb554f8e93d613875bdd944cd466b2ce921643f"
+  },
+  {
+   "path": "runs/short/random_contrast/4/eval_bn_none.json",
+   "bytes": 2738,
+   "sha256": "a9dee82f8039d938d57d1115241981eba013ee968571971a55b02ae3d17e00da"
+  },
+  {
+   "path": "runs/short/random_contrast/4/eval_bn_test.json",
+   "bytes": 2776,
+   "sha256": "cd7eea300e358358bbee0910de0669b0980c0fbb1b8982daf9e1853f16b0d620"
   },
   {
    "path": "runs/short/random_contrast/4/metrics.jsonl",
@@ -3821,6 +4502,11 @@
    "sha256": "895a145ea9b781fc4f9a0bfd253c3ba5c1d7b8deacdc7e68106f8380101dbf67"
   },
   {
+   "path": "runs/short/random_contrast_image/0/bn_contrast.json",
+   "bytes": 1744,
+   "sha256": "6c88cb1cd350f52f760c71c03b89a200333ceb3a3b670071511ac66e1ff6d6cf"
+  },
+  {
    "path": "runs/short/random_contrast_image/0/config.json",
    "bytes": 69,
    "sha256": "e9a588e421d3ed6228ee5cb6e801c5d6e3e6ce2905d85e9138601ae25983a34f"
@@ -3829,6 +4515,16 @@
    "path": "runs/short/random_contrast_image/0/eval.json",
    "bytes": 2762,
    "sha256": "7bef9631aaa7ca6fbf3de0843421e3020fab31c1bf125dea7904f110e8650164"
+  },
+  {
+   "path": "runs/short/random_contrast_image/0/eval_bn_none.json",
+   "bytes": 2751,
+   "sha256": "34b56f5300c01a91dc7c135ccee80e9f70c80643c9a25bbf6d2d7b9c07a1967c"
+  },
+  {
+   "path": "runs/short/random_contrast_image/0/eval_bn_test.json",
+   "bytes": 2746,
+   "sha256": "17d9aa866f005657512725e321a6cd7ff6b84097682a94279560108456285069"
   },
   {
    "path": "runs/short/random_contrast_image/0/metrics.jsonl",
@@ -3846,6 +4542,11 @@
    "sha256": "243bb839e07dbc2d422e73df67cf393e47c639124682657e2bbee04c8bc064ff"
   },
   {
+   "path": "runs/short/random_contrast_image/1/bn_contrast.json",
+   "bytes": 1745,
+   "sha256": "fcc5d4c08a383bda0516ad6e1f90d2faee9f7b0a83fa0dd567b1d421c85bb7c6"
+  },
+  {
    "path": "runs/short/random_contrast_image/1/config.json",
    "bytes": 69,
    "sha256": "bdc568070b002eadda86c23acf8c8d14074c83da5bf25e8e61ee1be263960707"
@@ -3854,6 +4555,16 @@
    "path": "runs/short/random_contrast_image/1/eval.json",
    "bytes": 2771,
    "sha256": "052a865fae842ed5f971a817a694bee8650e25cd491b0fdb124e571aa07a2407"
+  },
+  {
+   "path": "runs/short/random_contrast_image/1/eval_bn_none.json",
+   "bytes": 2745,
+   "sha256": "28c4937063a0dc6cc9df241b42e42b862a927bdd82751be855b1b8c09d09530f"
+  },
+  {
+   "path": "runs/short/random_contrast_image/1/eval_bn_test.json",
+   "bytes": 2797,
+   "sha256": "f49e9bae61b469b8c26bf7d6523d8cbb9e903ca1f1c6db7c5b437bfc99954879"
   },
   {
    "path": "runs/short/random_contrast_image/1/metrics.jsonl",
@@ -3871,6 +4582,11 @@
    "sha256": "ca2493509e2f69c94acc699015329ac9390caaa9c9055aa028a9e43219974b69"
   },
   {
+   "path": "runs/short/random_contrast_image/2/bn_contrast.json",
+   "bytes": 1742,
+   "sha256": "9cfc89d82bae69e9724ae0d00c4603e348653f50358e852e759068227b57a525"
+  },
+  {
    "path": "runs/short/random_contrast_image/2/config.json",
    "bytes": 69,
    "sha256": "dec5ac40549958e5b3484f0a04ba96e2370ea92b6920b08e21732a21d11a24ff"
@@ -3879,6 +4595,16 @@
    "path": "runs/short/random_contrast_image/2/eval.json",
    "bytes": 2765,
    "sha256": "60a7d7985c0e86cbdde9d8aa40de5f728245b3c19b48fc4253a9f81d4d2619ec"
+  },
+  {
+   "path": "runs/short/random_contrast_image/2/eval_bn_none.json",
+   "bytes": 2748,
+   "sha256": "fdba8accf210ae703f45ef5108b0d9ed9cfc83a96b6deccd2fb2d7c01d224cca"
+  },
+  {
+   "path": "runs/short/random_contrast_image/2/eval_bn_test.json",
+   "bytes": 2789,
+   "sha256": "9784df81e5a3ec0e6b0c1a4e3099ec6f0a61995289f72d0693b6682160edb072"
   },
   {
    "path": "runs/short/random_contrast_image/2/metrics.jsonl",
@@ -3896,6 +4622,11 @@
    "sha256": "d12bf7e696927e9747d7d57a66b06aa2e8423594a5cd41f2e980d3562c56fe6b"
   },
   {
+   "path": "runs/short/random_contrast_image/3/bn_contrast.json",
+   "bytes": 1742,
+   "sha256": "4e06e43135d77b9a387f82c65b6f3144d2a6b880f46242e631ce9f0b0dd3b6ef"
+  },
+  {
    "path": "runs/short/random_contrast_image/3/config.json",
    "bytes": 69,
    "sha256": "5c457e8d881b8d1ed61ae0110dff101e436a8acbfeb99f5af00e294af472bf54"
@@ -3904,6 +4635,16 @@
    "path": "runs/short/random_contrast_image/3/eval.json",
    "bytes": 2810,
    "sha256": "0c76fd9247a336572b26512c0350fc0bc65fa7e1ac87dbd0bdd4bf4c6562dce5"
+  },
+  {
+   "path": "runs/short/random_contrast_image/3/eval_bn_none.json",
+   "bytes": 2813,
+   "sha256": "6f9f96c370c6fc51b777cbc031a607f9ccf3c8017919850ed781343b32a1f880"
+  },
+  {
+   "path": "runs/short/random_contrast_image/3/eval_bn_test.json",
+   "bytes": 2782,
+   "sha256": "a1fd1a2cbcd06acad5706c1263a52cba3b886f089105e50ce437eb93f8632e5f"
   },
   {
    "path": "runs/short/random_contrast_image/3/metrics.jsonl",
@@ -3921,6 +4662,11 @@
    "sha256": "5f3489ca03a8b7fd8439bd516aaec58dd0a6471191040b56e82a894502b8d54f"
   },
   {
+   "path": "runs/short/random_contrast_image/4/bn_contrast.json",
+   "bytes": 1749,
+   "sha256": "1f51f1dcf58f75465ccda039ebd68eafea677b19b0600d9fbcc96e2c65ed2b04"
+  },
+  {
    "path": "runs/short/random_contrast_image/4/config.json",
    "bytes": 69,
    "sha256": "fca65ba2b34e81417f9f6d401567187c76f308a5d8dc578066eb60cf26371dcd"
@@ -3929,6 +4675,16 @@
    "path": "runs/short/random_contrast_image/4/eval.json",
    "bytes": 2787,
    "sha256": "d4add3f977dc5c745e491675d7d5d6d856fd9bef87ac8c15b24ace1ea0374dd2"
+  },
+  {
+   "path": "runs/short/random_contrast_image/4/eval_bn_none.json",
+   "bytes": 2745,
+   "sha256": "da556d4f2113784cace41bc8e828d86520171ae394eef47d2870eb6900030431"
+  },
+  {
+   "path": "runs/short/random_contrast_image/4/eval_bn_test.json",
+   "bytes": 2754,
+   "sha256": "6743bb0c96f0552f508b1100a0fe71aa29b3a50338f178e42f033e5fdfda4819"
   },
   {
    "path": "runs/short/random_contrast_image/4/metrics.jsonl",
@@ -3996,6 +4752,11 @@
    "sha256": "1985e72067646e322d31948831bb565d2f0cd801efb569e52377c13936b69993"
   },
   {
+   "path": "runs/short/random_image/3/bn_contrast.json",
+   "bytes": 1734,
+   "sha256": "daba89c386d5dbc02877a6f7b64a05e37eb72579f51584b10fbc4fe1e8a2382e"
+  },
+  {
    "path": "runs/short/random_image/3/config.json",
    "bytes": 60,
    "sha256": "d95a0b119a55bda357ed74fe32db3da6b7095a22d6a39e4410d54fa045f40985"
@@ -4004,6 +4765,16 @@
    "path": "runs/short/random_image/3/eval.json",
    "bytes": 2797,
    "sha256": "e02a30ae2b0a45a7e2d6f9a6d166535752136a0a0c821a06f32150105b3ce8cc"
+  },
+  {
+   "path": "runs/short/random_image/3/eval_bn_none.json",
+   "bytes": 2736,
+   "sha256": "ee1847eef37e2e7f45e49553be017c723878489921143a72b02f5285d42563e8"
+  },
+  {
+   "path": "runs/short/random_image/3/eval_bn_test.json",
+   "bytes": 2737,
+   "sha256": "7c8736b3f6cc8b97c2cc342a6bf8b4a75e19391cc50fa37a9fc6cc4ff69186ef"
   },
   {
    "path": "runs/short/random_image/3/metrics.jsonl",
@@ -4021,6 +4792,11 @@
    "sha256": "4c765f5f4b11d94b15df60ab9cca40fbb14f160cdae86e50008f6e90adbeb2ec"
   },
   {
+   "path": "runs/short/random_image/4/bn_contrast.json",
+   "bytes": 1735,
+   "sha256": "10ebba27381e47afaab96058e77fda3d19e7078bbeec833287c5fa337f5ad294"
+  },
+  {
    "path": "runs/short/random_image/4/config.json",
    "bytes": 60,
    "sha256": "c21c081606eee18ef97e54393cf7b4f81b0a5106c7abdaf5b842170d3e3e6017"
@@ -4029,6 +4805,16 @@
    "path": "runs/short/random_image/4/eval.json",
    "bytes": 2813,
    "sha256": "83f6682e8c58581353a4a4ece38eda3b6fe12a7e3fdb419c9e6e651b9ff8dacc"
+  },
+  {
+   "path": "runs/short/random_image/4/eval_bn_none.json",
+   "bytes": 2770,
+   "sha256": "789da454e1fe824434e6acecca26789603ecd89aa0b4eecc0d7aefd1fe0ac5e0"
+  },
+  {
+   "path": "runs/short/random_image/4/eval_bn_test.json",
+   "bytes": 2764,
+   "sha256": "97b6a02ed590960782a9ffe59c74eaa3776934b85118e45d2b5ae37d815e3066"
   },
   {
    "path": "runs/short/random_image/4/metrics.jsonl",
@@ -4096,6 +4882,11 @@
    "sha256": "b1c96f5f87add59b0d1dd147af5fdaaa6b9d3efd648a2d0d060960e18a2527b5"
   },
   {
+   "path": "runs/short/sharp/3/bn_contrast.json",
+   "bytes": 1728,
+   "sha256": "3e7337d7c7618176e3a4711b4ec67fa7bba8a1168d80b402bb62ff7e59819f7c"
+  },
+  {
    "path": "runs/short/sharp/3/config.json",
    "bytes": 53,
    "sha256": "f2990af19dd9ec4e7a778303e75a499412f8483a56853504ab29cd9a5504cec5"
@@ -4104,6 +4895,16 @@
    "path": "runs/short/sharp/3/eval.json",
    "bytes": 2761,
    "sha256": "6e8ec5d2ac9b89fae7da4217c866086ce5d0b8e5e824cb71840adfedaa30e845"
+  },
+  {
+   "path": "runs/short/sharp/3/eval_bn_none.json",
+   "bytes": 2754,
+   "sha256": "a77d908137ddc938192ae265696cae6fcbd200a7621deaebc3452650bd752a43"
+  },
+  {
+   "path": "runs/short/sharp/3/eval_bn_test.json",
+   "bytes": 2750,
+   "sha256": "5ebcea04aefbf753ca0aee3d45369082238c507070ccda5284494e8eb5d1d045"
   },
   {
    "path": "runs/short/sharp/3/metrics.jsonl",
@@ -4121,6 +4922,11 @@
    "sha256": "b1c96f5f87add59b0d1dd147af5fdaaa6b9d3efd648a2d0d060960e18a2527b5"
   },
   {
+   "path": "runs/short/sharp/4/bn_contrast.json",
+   "bytes": 1730,
+   "sha256": "684b15722268c4b0a9ff085d83fa32e12812cd66ffeae83ad6f86110620c4a35"
+  },
+  {
    "path": "runs/short/sharp/4/config.json",
    "bytes": 53,
    "sha256": "97a513481084762c68bb6b304c3570fe281be5bbaf4c084e449fa873d4a82c43"
@@ -4129,6 +4935,16 @@
    "path": "runs/short/sharp/4/eval.json",
    "bytes": 2736,
    "sha256": "56b71887d82957b78d60564e2fbf9506bfeaa914743dc022185548b9bdc0d555"
+  },
+  {
+   "path": "runs/short/sharp/4/eval_bn_none.json",
+   "bytes": 2712,
+   "sha256": "e5e0719664326482855e4ce556c5790da951de9b25eb42b3135ad6035f1ba6c9"
+  },
+  {
+   "path": "runs/short/sharp/4/eval_bn_test.json",
+   "bytes": 2773,
+   "sha256": "a68fd51ac7337a0542a9d874e61c81feb3effb450ac6469b4a85e4b6f64bddda"
   },
   {
    "path": "runs/short/sharp/4/metrics.jsonl",
@@ -5294,6 +6110,21 @@
    "path": "tables/arms.csv",
    "bytes": 210,
    "sha256": "882b6025f00aa2fa431ca843f9303a77d6a73b358ebddeb739529043403c093b"
+  },
+  {
+   "path": "tables/attack_sweep.csv",
+   "bytes": 24922,
+   "sha256": "a0168e49f97059c902802f5e958f335efbe7e9a583e12fb80a2e12f15037e77c"
+  },
+  {
+   "path": "tables/bn_contrast.csv",
+   "bytes": 35907,
+   "sha256": "b9ffa957680c577258f1040e19e0ead691fbc9dbbe51bfd4318c2e587aedbeb5"
+  },
+  {
+   "path": "tables/bn_modes.csv",
+   "bytes": 27123,
+   "sha256": "84d1699085c8d493c4d50277a4c71535842b2d2eeb717bc6f7313f29c57982f2"
   },
   {
    "path": "tables/cifar10c_severity.csv",
