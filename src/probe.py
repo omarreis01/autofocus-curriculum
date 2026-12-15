@@ -129,17 +129,17 @@ def worst_case_accuracy(model, x, y, eps, steps, restarts, batch=500, seed=0, so
     return correct / len(y)
 
 
-def attacks(model, data, n=1000, batch=500, seed=0, source=None):
+def attacks(model, data, n=1000, batch=500, seed=0, source=None, sweep=SWEEP, restarts=3):
     # Same eps for every attack, so single-step vs iterative is a fair check for gradient masking:
     # PGD should be at least as strong as FGSM, and accuracy should fall towards 0 as eps grows.
     x, y = to_float(data["x_test"][:n]), data["y_test"][:n]
     t = time.time()
     res = {"clean_fp32": adv_accuracy(model, x, y, 0.0, 1, batch, seed)}
-    res["fgsm"] = {k: adv_accuracy(model, x, y, e, 1, batch, seed) for k, e in SWEEP.items()}
-    res["pgd10"] = {k: adv_accuracy(model, x, y, e, 10, batch, seed) for k, e in SWEEP.items()}
-    res["pgd50x3"] = {k: worst_case_accuracy(model, x, y, e, 50, 3, batch, seed) for k, e in SWEEP.items()}
+    res["fgsm"] = {k: adv_accuracy(model, x, y, e, 1, batch, seed) for k, e in sweep.items()}
+    res["pgd10"] = {k: adv_accuracy(model, x, y, e, 10, batch, seed) for k, e in sweep.items()}
+    res[f"pgd50x{restarts}"] = {k: worst_case_accuracy(model, x, y, e, 50, restarts, batch, seed) for k, e in sweep.items()}
     if source is not None:
-        res["transfer_pgd10"] = {k: worst_case_accuracy(model, x, y, e, 10, 1, batch, seed, source) for k, e in SWEEP.items()}
+        res["transfer_pgd10"] = {k: worst_case_accuracy(model, x, y, e, 10, 1, batch, seed, source) for k, e in sweep.items()}
     res["n"], res["sec"] = len(y), round(time.time() - t, 1)
     return res
 
@@ -196,6 +196,8 @@ def main():
     p.add_argument("--batch", type=int, default=1000)
     p.add_argument("--attacks", action="store_true", help="only the matched-eps attack sweep (n = --n-pgd, default 1000)")
     p.add_argument("--transfer-from", default=None, help="with --attacks: also PGD-10 crafted on this checkpoint")
+    p.add_argument("--eps", default=None, help="with --attacks: comma-separated eps numerators over 255 (default 0.5,1,2,4,8,16)")
+    p.add_argument("--restarts", type=int, default=3, help="with --attacks: PGD-50 random restarts")
     a = p.parse_args()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = load_model(a.ckpt, device)
@@ -208,11 +210,12 @@ def main():
             source = load_model(a.transfer_from, device)
             recalibrate_bn(source, data)
             source.eval()
-        res = attacks(model, data, a.n_pgd or 1000, a.batch // 2, source=source)
+        sweep = {f"{k}/255": float(k) / 255 for k in a.eps.split(",")} if a.eps else SWEEP
+        res = attacks(model, data, a.n_pgd or 1000, a.batch // 2, source=source, sweep=sweep, restarts=a.restarts)
         res["ckpt"], res["source"] = a.ckpt, a.transfer_from
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         Path(a.out).write_text(json.dumps(res, indent=1))
-        print(f"fgsm {res['fgsm']} pgd50x3 {res['pgd50x3']} ({res['sec']}s)")
+        print(f"fgsm {res['fgsm']} pgd10 {res['pgd10']} ({res['sec']}s)")
         return
     res = probe(model, data, a.n_hybrid, a.n_pgd or 2000, a.batch)
     res["ckpt"] = a.ckpt
