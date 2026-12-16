@@ -368,7 +368,7 @@
    2
   ]
  ],
- "jobs_not_run_note": "short-budget seeds 0-2 of these conditions were not rerun; midterm results for them exist outside this export",
+ "jobs_not_run_note": "short-budget seeds 0-2 of these conditions were not rerun; their midterm results are included with source=midterm",
  "checkpoints_not_included": {
   "last_pt": 139,
   "snapshot_pt": 36,
@@ -376,9 +376,9 @@
   "location": "local disk of the machine that ran the export: ~/autofocus-final-results/results/<budget>/<condition>/<seed>/"
  },
  "tables": {
-  "runs.csv": "one row per run: final metrics",
-  "conditions.csv": "per budget, condition and metric of runs.csv: n, seeds, mean, sample sd, 95% t-interval",
-  "paired_diffs.csv": "from summary/final_digest.json: paired difference by seed (first minus second condition of the pair name): mean, sd, 95% half-width",
+  "runs.csv": "one row per run: final metrics; source = final (this suite) or midterm (see midterm)",
+  "conditions.csv": "per budget, condition and metric of runs.csv: n, seeds, sources (source:seed), mean, sample sd, 95% t-interval",
+  "paired_diffs.csv": "paired difference by seed (first minus second condition of the pair name), from runs.csv over the seeds both conditions have: n, seeds, mean, sample sd, 95% t half-width",
   "cifar10c_severity.csv": "accuracy per corruption and severity",
   "training_curves.csv": "per epoch: mean train loss and test accuracy with the running BN statistics of training (not recalibrated)",
   "arm_counts.csv": "per epoch: count per arm; unit=batches (one arm per batch; random_image logs the first image's arm) or images (per-image teachers, from teacher.npz arm_counts)",
@@ -408,6 +408,13 @@
    "2026-12-15T19:42:00Z",
    "2026-12-15T22:57:00Z"
   ]
+ },
+ "midterm": {
+  "source": "Google Drive auto-curriculum/results/short_summary.json (file id 1SQgZNU1_btmnRXRN_Qny7yCKoKFnD_JY, modified 2026-11-08), written by src/collect.py from the midterm runs (Colab A100, November 2026, branch main); copied to summary/midterm_short_summary.json",
+  "runs": "short budget: every (condition, seed) in that summary that this suite did not run: seeds 0-2 of the 17 conditions in jobs_not_run, plus teacher_pg_eta0.003, teacher_pg_eta0.03 and teacher_pg_noiw seeds 0-2",
+  "files_per_run": "config.json, midterm_eval_means.json (clean, seen, unseen, all, mean per corruption), midterm_arm_hist.json (batches per arm per epoch), probe.json (midterm probe format: no fgsm_matched or rand10_matched)",
+  "not_available": "per-severity accuracies, training curves, teacher logs, reward diagnostics, checkpoints",
+  "replication": "seeds 0-2 of the 7 main conditions at 100 epochs were rerun in this suite and agree with the midterm within 0.5 points on clean, C-seen and C-unseen"
  },
  "runs": [
   "full/random/0",
@@ -485,10 +492,19 @@
   "full/teacher_tpg/2",
   "full/teacher_tpg/3",
   "full/teacher_tpg/4",
+  "short/random/0",
+  "short/random/1",
+  "short/random/2",
   "short/random/3",
   "short/random/4",
+  "short/random_blur/0",
+  "short/random_blur/1",
+  "short/random_blur/2",
   "short/random_blur/3",
   "short/random_blur/4",
+  "short/random_contrast/0",
+  "short/random_contrast/1",
+  "short/random_contrast/2",
   "short/random_contrast/3",
   "short/random_contrast/4",
   "short/random_contrast_gn/0",
@@ -501,16 +517,34 @@
   "short/random_contrast_image/2",
   "short/random_contrast_image/3",
   "short/random_contrast_image/4",
+  "short/random_gn/0",
+  "short/random_gn/1",
+  "short/random_gn/2",
   "short/random_gn/3",
   "short/random_gn/4",
+  "short/random_image/0",
+  "short/random_image/1",
+  "short/random_image/2",
   "short/random_image/3",
   "short/random_image/4",
+  "short/reverse/0",
+  "short/reverse/1",
+  "short/reverse/2",
   "short/reverse/3",
   "short/reverse/4",
+  "short/sharp/0",
+  "short/sharp/1",
+  "short/sharp/2",
   "short/sharp/3",
   "short/sharp/4",
+  "short/sharp_gn/0",
+  "short/sharp_gn/1",
+  "short/sharp_gn/2",
   "short/sharp_gn/3",
   "short/sharp_gn/4",
+  "short/shuffled/0",
+  "short/shuffled/1",
+  "short/shuffled/2",
   "short/shuffled/3",
   "short/shuffled/4",
   "short/shuffled_staircase/0",
@@ -518,16 +552,40 @@
   "short/shuffled_staircase/2",
   "short/shuffled_staircase/3",
   "short/shuffled_staircase/4",
+  "short/staircase/0",
+  "short/staircase/1",
+  "short/staircase/2",
   "short/staircase/3",
   "short/staircase/4",
+  "short/staircase_f025/0",
+  "short/staircase_f025/1",
+  "short/staircase_f025/2",
   "short/staircase_f025/3",
   "short/staircase_f025/4",
+  "short/staircase_f075/0",
+  "short/staircase_f075/1",
+  "short/staircase_f075/2",
   "short/staircase_f075/3",
   "short/staircase_f075/4",
+  "short/teacher_alp/0",
+  "short/teacher_alp/1",
+  "short/teacher_alp/2",
   "short/teacher_alp/3",
   "short/teacher_alp/4",
+  "short/teacher_pg/0",
+  "short/teacher_pg/1",
+  "short/teacher_pg/2",
   "short/teacher_pg/3",
   "short/teacher_pg/4",
+  "short/teacher_pg_eta0.003/0",
+  "short/teacher_pg_eta0.003/1",
+  "short/teacher_pg_eta0.003/2",
+  "short/teacher_pg_eta0.03/0",
+  "short/teacher_pg_eta0.03/1",
+  "short/teacher_pg_eta0.03/2",
+  "short/teacher_pg_gn/0",
+  "short/teacher_pg_gn/1",
+  "short/teacher_pg_gn/2",
   "short/teacher_pg_gn/3",
   "short/teacher_pg_gn/4",
   "short/teacher_pg_image/0",
@@ -535,6 +593,12 @@
   "short/teacher_pg_image/2",
   "short/teacher_pg_image/3",
   "short/teacher_pg_image/4",
+  "short/teacher_pg_noiw/0",
+  "short/teacher_pg_noiw/1",
+  "short/teacher_pg_noiw/2",
+  "short/teacher_rpg/0",
+  "short/teacher_rpg/1",
+  "short/teacher_rpg/2",
   "short/teacher_rpg/3",
   "short/teacher_rpg/4",
   "short/teacher_rpg_image/0",
@@ -542,6 +606,9 @@
   "short/teacher_rpg_image/2",
   "short/teacher_rpg_image/3",
   "short/teacher_rpg_image/4",
+  "short/teacher_spg/0",
+  "short/teacher_spg/1",
+  "short/teacher_spg/2",
   "short/teacher_spg/3",
   "short/teacher_spg/4",
   "short/teacher_tpg/0",
@@ -4162,6 +4229,66 @@
    "sha256": "0d4dbd3e7b69094c8733f9d5f6fbed27c1c056fa35580c3d974a9972c3990318"
   },
   {
+   "path": "runs/short/random/0/config.json",
+   "bytes": 54,
+   "sha256": "adfbcb61b71fb725e51f994f3945eda22d7a3caba5fd277ab59d0fb09c6ed6a4"
+  },
+  {
+   "path": "runs/short/random/0/midterm_arm_hist.json",
+   "bytes": 1534,
+   "sha256": "92fbc582591f72364ac9ac5b50466c059c516f155a2915fbe2e1b871192cd47a"
+  },
+  {
+   "path": "runs/short/random/0/midterm_eval_means.json",
+   "bytes": 710,
+   "sha256": "afaa16273d7ff1e21f34e2876ba1e85d87061193e91ff66570e79ebe77ba6339"
+  },
+  {
+   "path": "runs/short/random/0/probe.json",
+   "bytes": 999,
+   "sha256": "2eb1919521b9cc79353359ae8d1d7dccb92c0d778bc94eb336ed1364d26538b5"
+  },
+  {
+   "path": "runs/short/random/1/config.json",
+   "bytes": 54,
+   "sha256": "4b56a57cb5d14f96ca32c01f7141663e115901b1059cf50ec2613cf56e3b22ef"
+  },
+  {
+   "path": "runs/short/random/1/midterm_arm_hist.json",
+   "bytes": 1539,
+   "sha256": "ac7a1346a393bd40b47135dad9fcf3de7ec034890c7fd36a836281c9f229ebcc"
+  },
+  {
+   "path": "runs/short/random/1/midterm_eval_means.json",
+   "bytes": 743,
+   "sha256": "d6198debdaadaaab0f1b489f1f0721fff353815a3185d924a44ab4c0bda546f0"
+  },
+  {
+   "path": "runs/short/random/1/probe.json",
+   "bytes": 1007,
+   "sha256": "b6b1ec579d65feeac791638cb285fb416c90134512eccd5346ff3af264732c05"
+  },
+  {
+   "path": "runs/short/random/2/config.json",
+   "bytes": 54,
+   "sha256": "f757f0cd0093a7707d93c44945da553ca98c91504116538d0e720baf059951e1"
+  },
+  {
+   "path": "runs/short/random/2/midterm_arm_hist.json",
+   "bytes": 1541,
+   "sha256": "5fbd4f1853a0ca7dcb593d8db715a390940a6874e3a5cb35effd8aa7f8f00d64"
+  },
+  {
+   "path": "runs/short/random/2/midterm_eval_means.json",
+   "bytes": 699,
+   "sha256": "a42eefb46d197ff4470edd70ac424c5f96c2625b40afd01d52e97d1a68309153"
+  },
+  {
+   "path": "runs/short/random/2/probe.json",
+   "bytes": 1007,
+   "sha256": "e10aed22c371b7fb3825066c88302ac1c588c0bcc134fef6d637ee3b8b854ff0"
+  },
+  {
    "path": "runs/short/random/3/arms.npy",
    "bytes": 5948,
    "sha256": "b3859781da4e77ff3c19bc04ea935590a9d307e4b03cc6fe8f7524515ac303c1"
@@ -4242,6 +4369,66 @@
    "sha256": "9495030dbcf89cf4916ab0b164d6cf634e71c6a79761dbfae8ff414653b8e78a"
   },
   {
+   "path": "runs/short/random_blur/0/config.json",
+   "bytes": 59,
+   "sha256": "fc18595af7a2866407e2ef6bafab6c3e174b7d389df0850395d43fa206cd1ecf"
+  },
+  {
+   "path": "runs/short/random_blur/0/midterm_arm_hist.json",
+   "bytes": 1621,
+   "sha256": "f3760c4dcf6bdab0bd97a522edad2dac266b2dd4e29bfb90eff2c465f4edf532"
+  },
+  {
+   "path": "runs/short/random_blur/0/midterm_eval_means.json",
+   "bytes": 712,
+   "sha256": "6c32299818cb3619b2419720cada334b456cb100568fb42395822dec7f90817e"
+  },
+  {
+   "path": "runs/short/random_blur/0/probe.json",
+   "bytes": 1009,
+   "sha256": "404a0d76adf59c11c59fbe08950760f733eb0e5d9f69b843c5654c3ddde2a545"
+  },
+  {
+   "path": "runs/short/random_blur/1/config.json",
+   "bytes": 59,
+   "sha256": "549d17e467aacb6d4e124fca14a7d3983cb73ce49658f0499df44a12da7fda29"
+  },
+  {
+   "path": "runs/short/random_blur/1/midterm_arm_hist.json",
+   "bytes": 1621,
+   "sha256": "e7bc2647af788bc5cc71748f00a5455be7dc5d06158195283663258b5d2ae4b4"
+  },
+  {
+   "path": "runs/short/random_blur/1/midterm_eval_means.json",
+   "bytes": 754,
+   "sha256": "e9d9e7ce2af73cbc1ccbc8f943f4984adf4279951172e3ab1676b701637ee610"
+  },
+  {
+   "path": "runs/short/random_blur/1/probe.json",
+   "bytes": 1012,
+   "sha256": "48689bfec7be0a96b76531f2d75920ebbfa9457318ab0ae1efb2429a65cc6820"
+  },
+  {
+   "path": "runs/short/random_blur/2/config.json",
+   "bytes": 59,
+   "sha256": "6ebe4b45b0f6f1316228e60fe1fc61b28f1c6498ef7d00ab87c70196b1c4fb32"
+  },
+  {
+   "path": "runs/short/random_blur/2/midterm_arm_hist.json",
+   "bytes": 1621,
+   "sha256": "52c1f28e57cda5e461e08fb79568a5f7807176d2d16b5df8525c5be88745f90f"
+  },
+  {
+   "path": "runs/short/random_blur/2/midterm_eval_means.json",
+   "bytes": 689,
+   "sha256": "02caed1ccc66dc67f9a1b1ebc0e3092955dba5c8feea6a3b181865ce593b50a1"
+  },
+  {
+   "path": "runs/short/random_blur/2/probe.json",
+   "bytes": 1005,
+   "sha256": "36fe376c2318b49002dbc70976ef4fe7d18ebc41f24c169ba7ee3c094c14aa9c"
+  },
+  {
    "path": "runs/short/random_blur/3/arms.npy",
    "bytes": 5948,
    "sha256": "41c693e8229c34fb973356e163c55ecd89eddf9e515dc1e3b9d9dc1c35ec6444"
@@ -4290,6 +4477,66 @@
    "path": "runs/short/random_blur/4/probe.json",
    "bytes": 1162,
    "sha256": "e8c33f7eb63cf6f2d3898e25ab9cc5e21527567e0bb2849b560c3bc381d54d7a"
+  },
+  {
+   "path": "runs/short/random_contrast/0/config.json",
+   "bytes": 63,
+   "sha256": "2057ebac3332a52f5887575135f8ab2f25c4bd4dc90ee49105598fb09350b016"
+  },
+  {
+   "path": "runs/short/random_contrast/0/midterm_arm_hist.json",
+   "bytes": 1621,
+   "sha256": "f69f7e4273a42b8f7d1f6536e08a39e63e3745a5566a883cd8e16baed029d263"
+  },
+  {
+   "path": "runs/short/random_contrast/0/midterm_eval_means.json",
+   "bytes": 756,
+   "sha256": "d2f52b28c5df28a10e5f9fd52593f35aea8e44064a4d017b039d005cb4f742e5"
+  },
+  {
+   "path": "runs/short/random_contrast/0/probe.json",
+   "bytes": 1018,
+   "sha256": "152b2dfb593565f1df507b2f126307fe3d9e67643a709e2be7d89597576cfa45"
+  },
+  {
+   "path": "runs/short/random_contrast/1/config.json",
+   "bytes": 63,
+   "sha256": "6b939bf9ff985545e2569a624d1be74043c2181398fa50edc7c6b01e0d13842c"
+  },
+  {
+   "path": "runs/short/random_contrast/1/midterm_arm_hist.json",
+   "bytes": 1621,
+   "sha256": "16755725bc339a4a2133df82d8cd061ee77b956d94a4ef0b8d9647f98678a746"
+  },
+  {
+   "path": "runs/short/random_contrast/1/midterm_eval_means.json",
+   "bytes": 668,
+   "sha256": "3e39dbbafce3be19f622018ea6b5b3468883926af93274c604e9829c5ff6f366"
+  },
+  {
+   "path": "runs/short/random_contrast/1/probe.json",
+   "bytes": 1016,
+   "sha256": "9238d2d6b9b8548ac4b0b9d4099bc2f94a10e2dd4e5955e16cb921ccb58c5f3a"
+  },
+  {
+   "path": "runs/short/random_contrast/2/config.json",
+   "bytes": 63,
+   "sha256": "734cbc45d2685185fcff5b1705964c511fa4cadeb77f112c478d6cad6520372f"
+  },
+  {
+   "path": "runs/short/random_contrast/2/midterm_arm_hist.json",
+   "bytes": 1621,
+   "sha256": "f62a1428fc7e57da16754f044df77fe9db7baccca2bbb3a66f671a569721ab43"
+  },
+  {
+   "path": "runs/short/random_contrast/2/midterm_eval_means.json",
+   "bytes": 679,
+   "sha256": "3774760a162932ecf9ca2b458db9851c8db7ec6b29b4eeb4fb27141dc4248030"
+  },
+  {
+   "path": "runs/short/random_contrast/2/probe.json",
+   "bytes": 1013,
+   "sha256": "2897fd7d41a33dafc07562123300a4d769c315a333de279e99bdb4312e351d4b"
   },
   {
    "path": "runs/short/random_contrast/3/arms.npy",
@@ -4697,6 +4944,66 @@
    "sha256": "80e859b294b7e5de749ebe3c5f35274d476f39db3ca68cf4ae91e5a88b1832ae"
   },
   {
+   "path": "runs/short/random_gn/0/config.json",
+   "bytes": 69,
+   "sha256": "bb3158988a40d2d80436a813303233e26b06a5905813e7c69e254724fe041529"
+  },
+  {
+   "path": "runs/short/random_gn/0/midterm_arm_hist.json",
+   "bytes": 1534,
+   "sha256": "92fbc582591f72364ac9ac5b50466c059c516f155a2915fbe2e1b871192cd47a"
+  },
+  {
+   "path": "runs/short/random_gn/0/midterm_eval_means.json",
+   "bytes": 734,
+   "sha256": "ad82fcef059c78a957f763775dcd5521390f4dbe3d7d41ab6627f3e2b0b1bbc6"
+  },
+  {
+   "path": "runs/short/random_gn/0/probe.json",
+   "bytes": 1011,
+   "sha256": "418e1520a7c3399106f578d5c04dee577ff563e27c9760684b3e556a5e8fad1d"
+  },
+  {
+   "path": "runs/short/random_gn/1/config.json",
+   "bytes": 69,
+   "sha256": "90435d57c9cafc4008cca947645d8b86c1269f5545bd6779f2d014a4bbb40b2e"
+  },
+  {
+   "path": "runs/short/random_gn/1/midterm_arm_hist.json",
+   "bytes": 1539,
+   "sha256": "ac7a1346a393bd40b47135dad9fcf3de7ec034890c7fd36a836281c9f229ebcc"
+  },
+  {
+   "path": "runs/short/random_gn/1/midterm_eval_means.json",
+   "bytes": 744,
+   "sha256": "d7efb6a22412c3e3ee5e92eb7dfa680dc5764917756223110cc591d76c7bcafd"
+  },
+  {
+   "path": "runs/short/random_gn/1/probe.json",
+   "bytes": 1005,
+   "sha256": "64166b724d66e7431524b0cc0b1a6e9aa3b6686d1785b7b9a40df464c3df200e"
+  },
+  {
+   "path": "runs/short/random_gn/2/config.json",
+   "bytes": 69,
+   "sha256": "2943d5e6442b35b25a35993733dd659779ab9c5b3e1aa793217f185e44e61648"
+  },
+  {
+   "path": "runs/short/random_gn/2/midterm_arm_hist.json",
+   "bytes": 1541,
+   "sha256": "5fbd4f1853a0ca7dcb593d8db715a390940a6874e3a5cb35effd8aa7f8f00d64"
+  },
+  {
+   "path": "runs/short/random_gn/2/midterm_eval_means.json",
+   "bytes": 702,
+   "sha256": "8744eac8bdaeb113c9a5df10741bc6a932eb15dc9c380f30bf5a62d6d89aacec"
+  },
+  {
+   "path": "runs/short/random_gn/2/probe.json",
+   "bytes": 1008,
+   "sha256": "2374a53c3298dc1ba5d0b45be1896e0f56530eaf92b515783ce38dad472861b4"
+  },
+  {
    "path": "runs/short/random_gn/3/arms.npy",
    "bytes": 5948,
    "sha256": "b3859781da4e77ff3c19bc04ea935590a9d307e4b03cc6fe8f7524515ac303c1"
@@ -4745,6 +5052,66 @@
    "path": "runs/short/random_gn/4/probe.json",
    "bytes": 1162,
    "sha256": "f3e61646a9f75aa9c28e332ac6fa19bed994310e0bc0db090bfd8dc8ea1bc4c3"
+  },
+  {
+   "path": "runs/short/random_image/0/config.json",
+   "bytes": 60,
+   "sha256": "81637471484b2c6a96bd309913806940e85220e02f6a56b16283c7558dbcc441"
+  },
+  {
+   "path": "runs/short/random_image/0/midterm_arm_hist.json",
+   "bytes": 1543,
+   "sha256": "1e341371e9f087e94c60982bb80a3608fd3c4018e116847b7963b13f11f0b712"
+  },
+  {
+   "path": "runs/short/random_image/0/midterm_eval_means.json",
+   "bytes": 757,
+   "sha256": "7964382ed53f3ee9fc286bafd935edda13aae51936a7ddcdf7c791dadcd126ef"
+  },
+  {
+   "path": "runs/short/random_image/0/probe.json",
+   "bytes": 1012,
+   "sha256": "26840e23ce8ac36b214348786a3f297802ac005bb8b01f9a784e0f843cc40390"
+  },
+  {
+   "path": "runs/short/random_image/1/config.json",
+   "bytes": 60,
+   "sha256": "d56ba241a681e66add2d6a80237f4cb9e61d9878ae510e2587defc6692921898"
+  },
+  {
+   "path": "runs/short/random_image/1/midterm_arm_hist.json",
+   "bytes": 1539,
+   "sha256": "541b58aea2cd9130da2cc6690572f5c067867789f4fbc11c8220ce13728af5ec"
+  },
+  {
+   "path": "runs/short/random_image/1/midterm_eval_means.json",
+   "bytes": 722,
+   "sha256": "2fef9f4f5f48f91a61d250e201289573431d89d148338a80a24f0036deca4915"
+  },
+  {
+   "path": "runs/short/random_image/1/probe.json",
+   "bytes": 1012,
+   "sha256": "fd021a4550f5f8bd4d97024557055071e3010d7c6fdf49969fbdd73a91a948d6"
+  },
+  {
+   "path": "runs/short/random_image/2/config.json",
+   "bytes": 60,
+   "sha256": "45dbd31fee6f6c66a63524f2f4bd1a96a178b94c331b71684901c9c2e32df358"
+  },
+  {
+   "path": "runs/short/random_image/2/midterm_arm_hist.json",
+   "bytes": 1549,
+   "sha256": "cb89973d137319813b153dd2130d86f5faa9f5c897a5b996319a702784d739b4"
+  },
+  {
+   "path": "runs/short/random_image/2/midterm_eval_means.json",
+   "bytes": 734,
+   "sha256": "574e270c47ed0b547359b26c13d3f2f0d7c0e84f497a659f72fdd0c1cc2d1687"
+  },
+  {
+   "path": "runs/short/random_image/2/probe.json",
+   "bytes": 1010,
+   "sha256": "906cb855a4a468a4b7ddd11ec712ba16ee65f438fd3c321fa0003df86b02e38b"
   },
   {
    "path": "runs/short/random_image/3/arms.npy",
@@ -4827,6 +5194,66 @@
    "sha256": "9a3a0318368d01d995d72a7826b39156496bf32975fa67f11784375354686dc0"
   },
   {
+   "path": "runs/short/reverse/0/config.json",
+   "bytes": 55,
+   "sha256": "06aa786e6919d8f0b6f596ca7e88c4d7bbb1df33425dcf134249f3ef8d3290e0"
+  },
+  {
+   "path": "runs/short/reverse/0/midterm_arm_hist.json",
+   "bytes": 1534,
+   "sha256": "97973522ea8d85b44f086906d7ac852e1d6e07d9567616154bc1b722df5aec9a"
+  },
+  {
+   "path": "runs/short/reverse/0/midterm_eval_means.json",
+   "bytes": 704,
+   "sha256": "fee86f00315ef507adf178368eba293c9ee0e8799e23d889379d178dca916431"
+  },
+  {
+   "path": "runs/short/reverse/0/probe.json",
+   "bytes": 1006,
+   "sha256": "0d44cba06414e649ca42c6c7ea698f269a28fb30dbb84e5df1374510f52d8e6d"
+  },
+  {
+   "path": "runs/short/reverse/1/config.json",
+   "bytes": 55,
+   "sha256": "65afdcc64d1a86cffe1f2fe0d963007d3f9fc6f73cdedcfebb02728a7c21a22c"
+  },
+  {
+   "path": "runs/short/reverse/1/midterm_arm_hist.json",
+   "bytes": 1534,
+   "sha256": "97973522ea8d85b44f086906d7ac852e1d6e07d9567616154bc1b722df5aec9a"
+  },
+  {
+   "path": "runs/short/reverse/1/midterm_eval_means.json",
+   "bytes": 689,
+   "sha256": "a7fa7c476d4a362621fb967ede7e059ff58384e6f060bbbbfc97e879c164e45f"
+  },
+  {
+   "path": "runs/short/reverse/1/probe.json",
+   "bytes": 1004,
+   "sha256": "59dc2c7c3a7fb25063cb3a274d27d29e1749c6d031146659ab58048cadfe247c"
+  },
+  {
+   "path": "runs/short/reverse/2/config.json",
+   "bytes": 55,
+   "sha256": "cb3b3143e34e641d89c7238a3edb98cff8830321939c06d831c454cb82883d2c"
+  },
+  {
+   "path": "runs/short/reverse/2/midterm_arm_hist.json",
+   "bytes": 1534,
+   "sha256": "97973522ea8d85b44f086906d7ac852e1d6e07d9567616154bc1b722df5aec9a"
+  },
+  {
+   "path": "runs/short/reverse/2/midterm_eval_means.json",
+   "bytes": 675,
+   "sha256": "83e29be6f11613273a31040ea100d942ce770518782b1f942f8ad00ba91d2071"
+  },
+  {
+   "path": "runs/short/reverse/2/probe.json",
+   "bytes": 1006,
+   "sha256": "4c5c91add80422282865acbe6d86993c67241565da9de751da3094c575a04c3d"
+  },
+  {
    "path": "runs/short/reverse/3/arms.npy",
    "bytes": 5948,
    "sha256": "ca31770842e8e2e670a52b8b0ce8866a48f86d31d17cae88a79e7c80a95998cf"
@@ -4875,6 +5302,66 @@
    "path": "runs/short/reverse/4/probe.json",
    "bytes": 1160,
    "sha256": "0d65bec1d4bc0d34ff0c3334bb5d4d0b63eff5f9810569ca8f38b750d47a77c0"
+  },
+  {
+   "path": "runs/short/sharp/0/config.json",
+   "bytes": 53,
+   "sha256": "7d32da90ee16e29d0ff0e5c74a5449d83a8cd92997809d84afc4020835fdb9a7"
+  },
+  {
+   "path": "runs/short/sharp/0/midterm_arm_hist.json",
+   "bytes": 1531,
+   "sha256": "46c0c8f10182a55bf532ffe265903f7145d23231c7631281026269cd495de091"
+  },
+  {
+   "path": "runs/short/sharp/0/midterm_eval_means.json",
+   "bytes": 690,
+   "sha256": "f456ce2a0ab0ac1a9d1be7c3f93b899a1c9f9bf3fea8af3cae627ffc651fcce4"
+  },
+  {
+   "path": "runs/short/sharp/0/probe.json",
+   "bytes": 1004,
+   "sha256": "0716dcb4c09c791f6cdc2dc56d32f53345811a4bdeb52164804dad1c69f02d73"
+  },
+  {
+   "path": "runs/short/sharp/1/config.json",
+   "bytes": 53,
+   "sha256": "002f9093ed6ba9f500b58b0650cccc426cdf859668a05dc46bef0fe81a20303d"
+  },
+  {
+   "path": "runs/short/sharp/1/midterm_arm_hist.json",
+   "bytes": 1531,
+   "sha256": "46c0c8f10182a55bf532ffe265903f7145d23231c7631281026269cd495de091"
+  },
+  {
+   "path": "runs/short/sharp/1/midterm_eval_means.json",
+   "bytes": 676,
+   "sha256": "5563604e81b86b822e207496829eea4daa23b9ab93852227fb0541caa1ef269c"
+  },
+  {
+   "path": "runs/short/sharp/1/probe.json",
+   "bytes": 1003,
+   "sha256": "4d052ecd21a7885ab339b4232cc4bafa80c29b0fd8ae81e8f5cb5dbe0d0882c6"
+  },
+  {
+   "path": "runs/short/sharp/2/config.json",
+   "bytes": 53,
+   "sha256": "bb18d3f290855122dfc6ac629cfe62131e181b016aa30d9694fd0bebbfe20310"
+  },
+  {
+   "path": "runs/short/sharp/2/midterm_arm_hist.json",
+   "bytes": 1531,
+   "sha256": "46c0c8f10182a55bf532ffe265903f7145d23231c7631281026269cd495de091"
+  },
+  {
+   "path": "runs/short/sharp/2/midterm_eval_means.json",
+   "bytes": 654,
+   "sha256": "1bbf846036e3f5d8ae9c43be5bef6212c33e87dca0806a0aa852cb122bf564f6"
+  },
+  {
+   "path": "runs/short/sharp/2/probe.json",
+   "bytes": 1003,
+   "sha256": "b7a2e494eed3a0e6c9f44fa09d636bdcfaee629b3e8bd199bdbb4d92ac9e29ab"
   },
   {
    "path": "runs/short/sharp/3/arms.npy",
@@ -4957,6 +5444,66 @@
    "sha256": "8c870d0f4c98aa9c696492d0fa8a71ddc3b3841a30600c24c857170199201297"
   },
   {
+   "path": "runs/short/sharp_gn/0/config.json",
+   "bytes": 68,
+   "sha256": "b0927bd45489272cfc3d9a1b45ebdb7f448473566b581f7b56f3d951a03a3048"
+  },
+  {
+   "path": "runs/short/sharp_gn/0/midterm_arm_hist.json",
+   "bytes": 1531,
+   "sha256": "46c0c8f10182a55bf532ffe265903f7145d23231c7631281026269cd495de091"
+  },
+  {
+   "path": "runs/short/sharp_gn/0/midterm_eval_means.json",
+   "bytes": 744,
+   "sha256": "e3a160d111edb45c3d3bc2017a39e254dc6650671ba2e682a18b023b56af1853"
+  },
+  {
+   "path": "runs/short/sharp_gn/0/probe.json",
+   "bytes": 1010,
+   "sha256": "e093ff3a8070a59c0fd2872ad8cd3d25f24dd2da119d09a9aaa5348bdf348131"
+  },
+  {
+   "path": "runs/short/sharp_gn/1/config.json",
+   "bytes": 68,
+   "sha256": "7ecfbb2d3c893ad1281ce28bd321a3d83a4243d71c0b835dd32c4120182867af"
+  },
+  {
+   "path": "runs/short/sharp_gn/1/midterm_arm_hist.json",
+   "bytes": 1531,
+   "sha256": "46c0c8f10182a55bf532ffe265903f7145d23231c7631281026269cd495de091"
+  },
+  {
+   "path": "runs/short/sharp_gn/1/midterm_eval_means.json",
+   "bytes": 710,
+   "sha256": "bc70d2ae72a9feb88aed3f687170ca8505b2f6e8d75ee2313215a12c44591ece"
+  },
+  {
+   "path": "runs/short/sharp_gn/1/probe.json",
+   "bytes": 1007,
+   "sha256": "161ca6fa7629d585173ae234c288b8eca6d494fba458e397b111cc2662b2c4bc"
+  },
+  {
+   "path": "runs/short/sharp_gn/2/config.json",
+   "bytes": 68,
+   "sha256": "ddc51da95dbde48dfd306a931464658dc190b19e65f046454c562db326f55878"
+  },
+  {
+   "path": "runs/short/sharp_gn/2/midterm_arm_hist.json",
+   "bytes": 1531,
+   "sha256": "46c0c8f10182a55bf532ffe265903f7145d23231c7631281026269cd495de091"
+  },
+  {
+   "path": "runs/short/sharp_gn/2/midterm_eval_means.json",
+   "bytes": 720,
+   "sha256": "92790312713a95959eade8e972c900f85215ece8fb7066205bd79858ef9a7c15"
+  },
+  {
+   "path": "runs/short/sharp_gn/2/probe.json",
+   "bytes": 1009,
+   "sha256": "059a8a7580f865312b629bd02ed7eeb0d1e757deb616e3c1f749fcb5a9084154"
+  },
+  {
    "path": "runs/short/sharp_gn/3/arms.npy",
    "bytes": 5948,
    "sha256": "b1c96f5f87add59b0d1dd147af5fdaaa6b9d3efd648a2d0d060960e18a2527b5"
@@ -5005,6 +5552,66 @@
    "path": "runs/short/sharp_gn/4/probe.json",
    "bytes": 1162,
    "sha256": "9d5f78dc75dcdcd9fa4d473d255d0baae611861a8a51aa726310d1562d6df048"
+  },
+  {
+   "path": "runs/short/shuffled/0/config.json",
+   "bytes": 148,
+   "sha256": "dc804c46ea0d4b57a1a4d1533d6134fe451e35464d68891b6e547a4fcd144006"
+  },
+  {
+   "path": "runs/short/shuffled/0/midterm_arm_hist.json",
+   "bytes": 1557,
+   "sha256": "e274a52977de737a857b40b45d2023c29126b1a0f4142731d1a942e3642ded25"
+  },
+  {
+   "path": "runs/short/shuffled/0/midterm_eval_means.json",
+   "bytes": 701,
+   "sha256": "359680315cdfaa006ed272a5c9f0975320355971c66effad4b72c4b20991430a"
+  },
+  {
+   "path": "runs/short/shuffled/0/probe.json",
+   "bytes": 1007,
+   "sha256": "63bd205344382e6edd454689f68df187bdca11893521484346c79b1007e29f88"
+  },
+  {
+   "path": "runs/short/shuffled/1/config.json",
+   "bytes": 148,
+   "sha256": "ac3fde97d2475495ee35d27d8ee2a6f49702d5323d55b61b92d2bf9189cbb078"
+  },
+  {
+   "path": "runs/short/shuffled/1/midterm_arm_hist.json",
+   "bytes": 1561,
+   "sha256": "8d7aa855dd21f84dc04d0d8440ab1d854ff8a82bb4e78cbc0781463ed7dbccc9"
+  },
+  {
+   "path": "runs/short/shuffled/1/midterm_eval_means.json",
+   "bytes": 676,
+   "sha256": "d74254dd3d36a9f9ba511c09eae756906127cbc03e0b6c43ed03f53c73775246"
+  },
+  {
+   "path": "runs/short/shuffled/1/probe.json",
+   "bytes": 993,
+   "sha256": "49699f147dff10458a52bbd19b4181581b0ac1cc9f5d54fda93b2304494c82cb"
+  },
+  {
+   "path": "runs/short/shuffled/2/config.json",
+   "bytes": 148,
+   "sha256": "ad679049b6fdb7e07c3a72516e4db1a4bf975da1611ea1ce827969fd1e4272d7"
+  },
+  {
+   "path": "runs/short/shuffled/2/midterm_arm_hist.json",
+   "bytes": 1550,
+   "sha256": "558939e491195686116f1c8c9b0dece59981f84677378781f597e22dd50c9091"
+  },
+  {
+   "path": "runs/short/shuffled/2/midterm_eval_means.json",
+   "bytes": 690,
+   "sha256": "04dce0b8bbecb4be7a0604180ad9a9813bf311d4701ecb6ab91a115826ea48b9"
+  },
+  {
+   "path": "runs/short/shuffled/2/probe.json",
+   "bytes": 1008,
+   "sha256": "769a141aceff8e2f82d8adb700cb7ecfe07c0031015cc2bfee5987137dd39ff0"
   },
   {
    "path": "runs/short/shuffled/3/arms.npy",
@@ -5182,6 +5789,66 @@
    "sha256": "fdcb3a7d1a83c5060f9c3cc6f8d7c0bcf205ad1bcdc25065ec3fe29a667e7b20"
   },
   {
+   "path": "runs/short/staircase/0/config.json",
+   "bytes": 57,
+   "sha256": "f3f17d92b973d381cef2147368bfc0e93f7c92113ea9e604aca3a325eea8247c"
+  },
+  {
+   "path": "runs/short/staircase/0/midterm_arm_hist.json",
+   "bytes": 1534,
+   "sha256": "7a4d213310415cee637d6dbbe27e9e7329dddb27276d9d945d63f4d1182f629e"
+  },
+  {
+   "path": "runs/short/staircase/0/midterm_eval_means.json",
+   "bytes": 687,
+   "sha256": "b65fa95c44c29426149cb2103dc5457d1a0c3478276550097f85456364e11fe3"
+  },
+  {
+   "path": "runs/short/staircase/0/probe.json",
+   "bytes": 1009,
+   "sha256": "14fd03f13cce4959f5ee86bcbae5f812b027a9116ef92ebde5b5d77b09d74aef"
+  },
+  {
+   "path": "runs/short/staircase/1/config.json",
+   "bytes": 57,
+   "sha256": "729178ef4e5159f1d9907151226705bb73f68d1faadbae84d9b2dc4b59cd0e88"
+  },
+  {
+   "path": "runs/short/staircase/1/midterm_arm_hist.json",
+   "bytes": 1534,
+   "sha256": "7a4d213310415cee637d6dbbe27e9e7329dddb27276d9d945d63f4d1182f629e"
+  },
+  {
+   "path": "runs/short/staircase/1/midterm_eval_means.json",
+   "bytes": 688,
+   "sha256": "192022f157fd99346534de50636ad4ce93fddf32c51675e1b387d0a591924ffc"
+  },
+  {
+   "path": "runs/short/staircase/1/probe.json",
+   "bytes": 1008,
+   "sha256": "ca97160bb211bb3a34ceca0f52824dd79a2e47def2f074ccca67fc60bb571b19"
+  },
+  {
+   "path": "runs/short/staircase/2/config.json",
+   "bytes": 57,
+   "sha256": "d83fc40ecc2bd8b8bbf93e2a667f20854f83db093b050792ef012796394360b4"
+  },
+  {
+   "path": "runs/short/staircase/2/midterm_arm_hist.json",
+   "bytes": 1534,
+   "sha256": "7a4d213310415cee637d6dbbe27e9e7329dddb27276d9d945d63f4d1182f629e"
+  },
+  {
+   "path": "runs/short/staircase/2/midterm_eval_means.json",
+   "bytes": 687,
+   "sha256": "a993ca2c002932501afcce26c1b301df0aaa738e721b62ade041448fab5af236"
+  },
+  {
+   "path": "runs/short/staircase/2/probe.json",
+   "bytes": 1009,
+   "sha256": "9c4ca2cc565db45264870dd04090944fcf55c3245b0c241d6aaacbd480b62f52"
+  },
+  {
    "path": "runs/short/staircase/3/arms.npy",
    "bytes": 5948,
    "sha256": "4d7e9f3eb6a5ac9124c10511887a98e44b671abd02997af3e894d1af527be6cc"
@@ -5230,6 +5897,66 @@
    "path": "runs/short/staircase/4/probe.json",
    "bytes": 1166,
    "sha256": "b5a46380582cc5b3137d7048d3a960aedbfcf984d99939d4bee6623bc1b1ce5a"
+  },
+  {
+   "path": "runs/short/staircase_f025/0/config.json",
+   "bytes": 82,
+   "sha256": "eec611cb65bbe517f08a799a5f434a2b23029cbacdb7276e9f91f6591d050ea3"
+  },
+  {
+   "path": "runs/short/staircase_f025/0/midterm_arm_hist.json",
+   "bytes": 1534,
+   "sha256": "639b96f2b03c15c5c17e82071acf64314b3d16a8e8462bfc3244134ed2402c0a"
+  },
+  {
+   "path": "runs/short/staircase_f025/0/midterm_eval_means.json",
+   "bytes": 708,
+   "sha256": "b11df66c79bb3360ff150e3d3cebb7d903c881b8db502ae19f7ab6cbddbf4c37"
+  },
+  {
+   "path": "runs/short/staircase_f025/0/probe.json",
+   "bytes": 1017,
+   "sha256": "df9a538fac8a531dc962556d34ec66c90b28f528feec959e6d0c34dce1356bcf"
+  },
+  {
+   "path": "runs/short/staircase_f025/1/config.json",
+   "bytes": 82,
+   "sha256": "52d4713ff717b506519dbae27adbe68d538d2af43df960c46d64b58bf63554ca"
+  },
+  {
+   "path": "runs/short/staircase_f025/1/midterm_arm_hist.json",
+   "bytes": 1534,
+   "sha256": "639b96f2b03c15c5c17e82071acf64314b3d16a8e8462bfc3244134ed2402c0a"
+  },
+  {
+   "path": "runs/short/staircase_f025/1/midterm_eval_means.json",
+   "bytes": 675,
+   "sha256": "478a611777d4f51904a651bb4e817c1b6c20bfb83b8db9fe1c909301e273ce89"
+  },
+  {
+   "path": "runs/short/staircase_f025/1/probe.json",
+   "bytes": 1015,
+   "sha256": "27605f573c47f25f4371427f0ce80abfc0a3f9f50f5cc4f20ad71a7f813933d7"
+  },
+  {
+   "path": "runs/short/staircase_f025/2/config.json",
+   "bytes": 82,
+   "sha256": "ece40028d329ce0a261b005f3a93b2d477ad33cd8db8d30130be50791669489e"
+  },
+  {
+   "path": "runs/short/staircase_f025/2/midterm_arm_hist.json",
+   "bytes": 1534,
+   "sha256": "639b96f2b03c15c5c17e82071acf64314b3d16a8e8462bfc3244134ed2402c0a"
+  },
+  {
+   "path": "runs/short/staircase_f025/2/midterm_eval_means.json",
+   "bytes": 686,
+   "sha256": "39d93ec85ffae9e47e121c56c1eeb185d1d72a4feffac6d16d9d54836262d5ed"
+  },
+  {
+   "path": "runs/short/staircase_f025/2/probe.json",
+   "bytes": 1019,
+   "sha256": "6980113e6289d06153ca85d7de4b296d27a90df7ad3873c582335e710ef5e1b0"
   },
   {
    "path": "runs/short/staircase_f025/3/arms.npy",
@@ -5282,6 +6009,66 @@
    "sha256": "c74082754d0f2fe4c41528df3ac157a3ce555494ce4b6283fd09e11ac25b9099"
   },
   {
+   "path": "runs/short/staircase_f075/0/config.json",
+   "bytes": 82,
+   "sha256": "9893a7e5960445061c107e2ad1c3b9f4cf390bfb879eea17bc51943da37e4128"
+  },
+  {
+   "path": "runs/short/staircase_f075/0/midterm_arm_hist.json",
+   "bytes": 1534,
+   "sha256": "f5011904dd52e514580b36cc6bece8d021d1abd6979072f68694da8b5bf723d3"
+  },
+  {
+   "path": "runs/short/staircase_f075/0/midterm_eval_means.json",
+   "bytes": 717,
+   "sha256": "aaeffe24407eb8dae01065da39cbd1b5eba2d717d92fb130537fd292fdbfa095"
+  },
+  {
+   "path": "runs/short/staircase_f075/0/probe.json",
+   "bytes": 1014,
+   "sha256": "d613b90c07ef05d983ca62afcab26a5355cd5a7f330a8aee9e4e57f10f41c50e"
+  },
+  {
+   "path": "runs/short/staircase_f075/1/config.json",
+   "bytes": 82,
+   "sha256": "c7e9b65bb3d77583aa2080ddcfa72276eb5d90149d3ea4018d5a993315304f5d"
+  },
+  {
+   "path": "runs/short/staircase_f075/1/midterm_arm_hist.json",
+   "bytes": 1534,
+   "sha256": "f5011904dd52e514580b36cc6bece8d021d1abd6979072f68694da8b5bf723d3"
+  },
+  {
+   "path": "runs/short/staircase_f075/1/midterm_eval_means.json",
+   "bytes": 752,
+   "sha256": "8fb96f20316651c815059a57ac9379d45d50606e293fc01663113875a2262089"
+  },
+  {
+   "path": "runs/short/staircase_f075/1/probe.json",
+   "bytes": 1008,
+   "sha256": "9ed75f9dde82539f720d1ebbc58eddc857033fbbbbc579feea55c69d77ad777d"
+  },
+  {
+   "path": "runs/short/staircase_f075/2/config.json",
+   "bytes": 82,
+   "sha256": "69a1b8c1e7eb97d37aaf7635d913edaf6a44956744af7038ae3b2a62aebcb778"
+  },
+  {
+   "path": "runs/short/staircase_f075/2/midterm_arm_hist.json",
+   "bytes": 1534,
+   "sha256": "f5011904dd52e514580b36cc6bece8d021d1abd6979072f68694da8b5bf723d3"
+  },
+  {
+   "path": "runs/short/staircase_f075/2/midterm_eval_means.json",
+   "bytes": 730,
+   "sha256": "731650d85f17a1cb3ba3380522cca50ed6b46ad5f40d0961e946a0071703c988"
+  },
+  {
+   "path": "runs/short/staircase_f075/2/probe.json",
+   "bytes": 1014,
+   "sha256": "0a491825d8470a5c3e17d62ec02b51cfd65b1617b740ae8a3bda3a8ca547e131"
+  },
+  {
    "path": "runs/short/staircase_f075/3/arms.npy",
    "bytes": 5948,
    "sha256": "cb4ff73c023d35c7ce61b682a8c438bc4a926d51ba2129ea3ba86980dbebf9a0"
@@ -5330,6 +6117,66 @@
    "path": "runs/short/staircase_f075/4/probe.json",
    "bytes": 1170,
    "sha256": "9bb239e7a5937b68c8a75030fbe7226507e0e0d69162a92d03d3d5b447b3d22a"
+  },
+  {
+   "path": "runs/short/teacher_alp/0/config.json",
+   "bytes": 51,
+   "sha256": "f237c16c2e25280e72f6de671eca19899d1459e6eb37d8a61e04c0a64113a455"
+  },
+  {
+   "path": "runs/short/teacher_alp/0/midterm_arm_hist.json",
+   "bytes": 1602,
+   "sha256": "7d828db067808d7be8f5e1f7b050f1b70735655569d3f87ecdef6bc548d2648a"
+  },
+  {
+   "path": "runs/short/teacher_alp/0/midterm_eval_means.json",
+   "bytes": 698,
+   "sha256": "d4609c8c5bd65106d9cde16cf13288aa82b22334f8e2ae8205bdda92da13a7c5"
+  },
+  {
+   "path": "runs/short/teacher_alp/0/probe.json",
+   "bytes": 1011,
+   "sha256": "947b7078f7645a2c70925ecfc3668cd58b95e648bd788518a88cce6207ed9e2d"
+  },
+  {
+   "path": "runs/short/teacher_alp/1/config.json",
+   "bytes": 51,
+   "sha256": "2b9cfc2244894e13d59470b4fe2840d63a0133865ff3f877f08c51ae17859136"
+  },
+  {
+   "path": "runs/short/teacher_alp/1/midterm_arm_hist.json",
+   "bytes": 1615,
+   "sha256": "5681602d1182dea3103d43b340cc06b2e31377b0612bbf52f1847a0d9cb048da"
+  },
+  {
+   "path": "runs/short/teacher_alp/1/midterm_eval_means.json",
+   "bytes": 720,
+   "sha256": "2207bc2a47d128191ab6d8c08d38f1e92ed91df8a8900ef289f3ae88c9857c3c"
+  },
+  {
+   "path": "runs/short/teacher_alp/1/probe.json",
+   "bytes": 1007,
+   "sha256": "8bc331921e78c20b0c312e51a8a9e66da464ad3ec004b731f17dd7148e90e7fa"
+  },
+  {
+   "path": "runs/short/teacher_alp/2/config.json",
+   "bytes": 51,
+   "sha256": "593730519c540d879363690824581b5f666242fc87fe3d624787783fd1781b05"
+  },
+  {
+   "path": "runs/short/teacher_alp/2/midterm_arm_hist.json",
+   "bytes": 1606,
+   "sha256": "28aebafe29d910c61ecf47f9ade2a856d746d3eb47d3b98fc92e45cbe4ad979e"
+  },
+  {
+   "path": "runs/short/teacher_alp/2/midterm_eval_means.json",
+   "bytes": 687,
+   "sha256": "65b813f615edf303b58f9d77dd533249c25f54efcf44eace04eb768957cf6747"
+  },
+  {
+   "path": "runs/short/teacher_alp/2/probe.json",
+   "bytes": 1009,
+   "sha256": "296d4009d4a1f03a0c88e9e312ce5cd211c24d740842ad74b521535420e21fcc"
   },
   {
    "path": "runs/short/teacher_alp/3/arms.npy",
@@ -5392,6 +6239,66 @@
    "sha256": "d00928abe16155696741f4a9f032f31713dd34caeaaae1c4d648d58409efb0e7"
   },
   {
+   "path": "runs/short/teacher_pg/0/config.json",
+   "bytes": 72,
+   "sha256": "47853152a78830427a2789e3a7d5679206e2156ece17bf854752ae69b9a841d4"
+  },
+  {
+   "path": "runs/short/teacher_pg/0/midterm_arm_hist.json",
+   "bytes": 1558,
+   "sha256": "0cdbfcf95292bdbf50aa5d9d69efb964ca1a46e969a57342c240b40fd461abc5"
+  },
+  {
+   "path": "runs/short/teacher_pg/0/midterm_eval_means.json",
+   "bytes": 743,
+   "sha256": "621261b740bbce78899aeb689ed2fc45688ee60be8ac9851ad4dd6c53d50ad12"
+  },
+  {
+   "path": "runs/short/teacher_pg/0/probe.json",
+   "bytes": 1008,
+   "sha256": "ae53a01159239e97c2f23bcc4710f09ef82e54db90c69313100ae4b72e9edccf"
+  },
+  {
+   "path": "runs/short/teacher_pg/1/config.json",
+   "bytes": 72,
+   "sha256": "967cef8fd327aa7fa1086a926c1e614f91dd992d1420e99a11e21cf1da2bf0ec"
+  },
+  {
+   "path": "runs/short/teacher_pg/1/midterm_arm_hist.json",
+   "bytes": 1553,
+   "sha256": "808068a00709e1c4a3a5b76b9e547f7757dc6fe894038b6366b80bcd939f2587"
+  },
+  {
+   "path": "runs/short/teacher_pg/1/midterm_eval_means.json",
+   "bytes": 684,
+   "sha256": "91961956a04275cbec6da3b3b662921719edc85242d6d69db40969d6c2f901e2"
+  },
+  {
+   "path": "runs/short/teacher_pg/1/probe.json",
+   "bytes": 1010,
+   "sha256": "2a16a2418a04bdc5b0dd0808a88c7503efebc4d5d23ee5b59786c6193bd54914"
+  },
+  {
+   "path": "runs/short/teacher_pg/2/config.json",
+   "bytes": 72,
+   "sha256": "e4ee04319e0cdb1bae2b3c766aa2f594b29d63f86e5939fc42fcde992a152fd8"
+  },
+  {
+   "path": "runs/short/teacher_pg/2/midterm_arm_hist.json",
+   "bytes": 1550,
+   "sha256": "83f6c66bcf0e02da9bd239b193a7b1f333901ebf26ed66e9263f61a9d9f5cc9e"
+  },
+  {
+   "path": "runs/short/teacher_pg/2/midterm_eval_means.json",
+   "bytes": 753,
+   "sha256": "59969b8a75a6132046d39376b0704e6edea77f8163cceadf4a852b091d1ba854"
+  },
+  {
+   "path": "runs/short/teacher_pg/2/probe.json",
+   "bytes": 1008,
+   "sha256": "9728f59cdb30c2ff866b96e25fdb1b4956bfd0d8cbfd9a4f5abb1d00e98ec666"
+  },
+  {
    "path": "runs/short/teacher_pg/3/arms.npy",
    "bytes": 5948,
    "sha256": "1fd899b34d82060254638278793b3725470da6614a21f20762b7ab91428c5806"
@@ -5450,6 +6357,186 @@
    "path": "runs/short/teacher_pg/4/teacher.npz",
    "bytes": 198390,
    "sha256": "f0e4defce024134e4a12b8b978b832c230829e2bd867fd2186c4c33f81724cee"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.003/0/config.json",
+   "bytes": 87,
+   "sha256": "9d75b7a5bbc68f3668571ea677ede97e31ae747cf524ce99cd2991a9fa7354a8"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.003/0/midterm_arm_hist.json",
+   "bytes": 1578,
+   "sha256": "3bac30ced20401c9ea27daf6ce50b6c143234858ea48a89376f267f4fc48e85d"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.003/0/midterm_eval_means.json",
+   "bytes": 698,
+   "sha256": "9dce9cff4753483fdf57f85b00c0a4114d3eefa9d49ba47fc2e284cf75df6226"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.003/0/probe.json",
+   "bytes": 1013,
+   "sha256": "ea1d616ffc1b5cdace72b2be0830972ed7863aeb0c3d8a8b9be407270ea0783e"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.003/1/config.json",
+   "bytes": 87,
+   "sha256": "c34346547ce3526a30210a50eebc5f9ebe20e42fdbf255f9d36da6daa54603e8"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.003/1/midterm_arm_hist.json",
+   "bytes": 1572,
+   "sha256": "98cdfe70bf40e066ca36743a8c860b64e6585821048dd8ec8edfbd9411263a64"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.003/1/midterm_eval_means.json",
+   "bytes": 733,
+   "sha256": "0245518fadeeab43cbc327175f3d7675c6b5d668dc682b2cf9abf5e49ae60760"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.003/1/probe.json",
+   "bytes": 1019,
+   "sha256": "a1697bdd5ce204c4d5fa0092eab288144c1d2566abe129cb26fd2d38cb396423"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.003/2/config.json",
+   "bytes": 87,
+   "sha256": "f0046cb7a10a76d19da9b7699dcc7ae7fbbe1feff3264d869dbf2f05c88ed0c3"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.003/2/midterm_arm_hist.json",
+   "bytes": 1570,
+   "sha256": "0d174a3135b0741a674512b6ddbd29a3ccf278fac07aec14e3c51a4daf151c18"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.003/2/midterm_eval_means.json",
+   "bytes": 688,
+   "sha256": "54ae7d16068b3fb9153abafa3aaabd795ea469a5dc4cea6d5f02b6454492f3dc"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.003/2/probe.json",
+   "bytes": 1018,
+   "sha256": "4c9f5a5a1277690c15ac81530d10a4c184ea1e29303517ec2dbba547df7c6b16"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.03/0/config.json",
+   "bytes": 86,
+   "sha256": "deb082c8d2ff00cbe671627a5488a0f70594b83af60848b6b1e21f5a97e25a21"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.03/0/midterm_arm_hist.json",
+   "bytes": 1558,
+   "sha256": "c9a70c55576e7b8da650a89588509bae2d11df3ee6aef6ed52d21415882eb1e1"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.03/0/midterm_eval_means.json",
+   "bytes": 699,
+   "sha256": "ab54ed5c90a7fc042734e1d67fcd38eb80dfaef5814b6b904b2b34a17b9ef12e"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.03/0/probe.json",
+   "bytes": 1017,
+   "sha256": "2679bd22e3a9b7f51f779f189195871b556246f3efa5e66621b1b31c258927ba"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.03/1/config.json",
+   "bytes": 86,
+   "sha256": "8ffe00574526bb123bffcc9697bf7ec67f3edcde4f0735ac3820e96a9ae41d72"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.03/1/midterm_arm_hist.json",
+   "bytes": 1562,
+   "sha256": "f068a086bfee6563e8044494586acacaa20a407a99fc9bb3c2bf3f481bc94c21"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.03/1/midterm_eval_means.json",
+   "bytes": 733,
+   "sha256": "79214463d51cace5896a078afc6cb2cafabfceaaeab0da202b74a587204091ec"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.03/1/probe.json",
+   "bytes": 1019,
+   "sha256": "6108657e5061375230aac3f2bfe78091729b20520f0597fb45808d2c3dfc6a47"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.03/2/config.json",
+   "bytes": 86,
+   "sha256": "1536a51bb76fac1c406f770f3d6e6ee5245634ac45fd5979316d13627f7e1e58"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.03/2/midterm_arm_hist.json",
+   "bytes": 1562,
+   "sha256": "3fa935720c1fef87d5102fe96f6539b65de37041670f7485bc6800bed2163ed9"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.03/2/midterm_eval_means.json",
+   "bytes": 710,
+   "sha256": "780f62e52d724faace6685392e68bc777e7b8f0c83ab27ceb926ef34fd782c7c"
+  },
+  {
+   "path": "runs/short/teacher_pg_eta0.03/2/probe.json",
+   "bytes": 1016,
+   "sha256": "c36ed9445e3924da170fcbdaf56124608da471de1f5ea16d2adbd8a58acb9d32"
+  },
+  {
+   "path": "runs/short/teacher_pg_gn/0/config.json",
+   "bytes": 87,
+   "sha256": "57ae35e79d33596ee90cbe791fe1b6fe065a8b326368d02d68e961d6cdac0d5d"
+  },
+  {
+   "path": "runs/short/teacher_pg_gn/0/midterm_arm_hist.json",
+   "bytes": 1573,
+   "sha256": "5b7fbb0ae1c06851ca37ab782b6e004bd4cd3ef1411c4e646076198ae4859c7c"
+  },
+  {
+   "path": "runs/short/teacher_pg_gn/0/midterm_eval_means.json",
+   "bytes": 698,
+   "sha256": "31f4cdb064b3c726ad4747e52e1d6b30c2908466b312afd1c865875387ce3a25"
+  },
+  {
+   "path": "runs/short/teacher_pg_gn/0/probe.json",
+   "bytes": 1009,
+   "sha256": "a3a7279cddd66c36c7d04c5436535e0b206a784c216496de194f01c6cf30f3db"
+  },
+  {
+   "path": "runs/short/teacher_pg_gn/1/config.json",
+   "bytes": 87,
+   "sha256": "19f20fd63e03058c8011c785d10f135251f62c45874c1072a7b55613d54ab64d"
+  },
+  {
+   "path": "runs/short/teacher_pg_gn/1/midterm_arm_hist.json",
+   "bytes": 1584,
+   "sha256": "2e3931154b39669658a3ea5330a48650e3c540883d4de0ad6299127b071b7b37"
+  },
+  {
+   "path": "runs/short/teacher_pg_gn/1/midterm_eval_means.json",
+   "bytes": 745,
+   "sha256": "35637946bb0f32b49cae2e2b271b7e703aedc3583e4e56399d076140a17395f7"
+  },
+  {
+   "path": "runs/short/teacher_pg_gn/1/probe.json",
+   "bytes": 1009,
+   "sha256": "dd2a7040cc54fb09b7ad2a390de162e8c10e6369beaeea8470376c5addf67bc4"
+  },
+  {
+   "path": "runs/short/teacher_pg_gn/2/config.json",
+   "bytes": 87,
+   "sha256": "fe1d4cf554964dde557b6a3d26213ff79cbc85dc56320418e5c1a552531f42bd"
+  },
+  {
+   "path": "runs/short/teacher_pg_gn/2/midterm_arm_hist.json",
+   "bytes": 1565,
+   "sha256": "9b751f3f3f29aaad1085adb1c8a08bf4a2520e0916450060e6ae0a2f6203178a"
+  },
+  {
+   "path": "runs/short/teacher_pg_gn/2/midterm_eval_means.json",
+   "bytes": 655,
+   "sha256": "5791f45c1713572d2c375fb9c7c72c76bdda9c604befd421160e4bf8b73d779b"
+  },
+  {
+   "path": "runs/short/teacher_pg_gn/2/probe.json",
+   "bytes": 1009,
+   "sha256": "9ef42946271519115a0931efcde090488a393c3e5a03f7c0849e56499e4ca9dd"
   },
   {
    "path": "runs/short/teacher_pg_gn/3/arms.npy",
@@ -5662,6 +6749,126 @@
    "sha256": "367bbd083508da9e18796864c94211c601a1af16b6f07a12435bb098343c7c49"
   },
   {
+   "path": "runs/short/teacher_pg_noiw/0/config.json",
+   "bytes": 94,
+   "sha256": "2eca8c634557358e79ab041e9b516131ddde6363a2ebcc23e5b884b524df0a27"
+  },
+  {
+   "path": "runs/short/teacher_pg_noiw/0/midterm_arm_hist.json",
+   "bytes": 1554,
+   "sha256": "80ef18db98b7444c76bb658de431cbf556fbfec4b57fe5713a01cc2373ba305e"
+  },
+  {
+   "path": "runs/short/teacher_pg_noiw/0/midterm_eval_means.json",
+   "bytes": 701,
+   "sha256": "5b3a27618429aa3594e17eb4e9e40a0d66d5827088e7c156e90d43668cd429c1"
+  },
+  {
+   "path": "runs/short/teacher_pg_noiw/0/probe.json",
+   "bytes": 1015,
+   "sha256": "81c3fcb2a8c8b265463f2fa70d770333b006745c5bfb5ee29a1900a8366b95a8"
+  },
+  {
+   "path": "runs/short/teacher_pg_noiw/1/config.json",
+   "bytes": 94,
+   "sha256": "e71df23ef273062d69e4211b5a6624d76d5b1b3183c4bfe51cccd64652fb453a"
+  },
+  {
+   "path": "runs/short/teacher_pg_noiw/1/midterm_arm_hist.json",
+   "bytes": 1566,
+   "sha256": "4e7709a4ac33bf91280848b9d90039eab7b3f4cba4994138375d9961a6bc7939"
+  },
+  {
+   "path": "runs/short/teacher_pg_noiw/1/midterm_eval_means.json",
+   "bytes": 732,
+   "sha256": "e3c08fc12bf3207bc7768ea639bcc9f336c2595a7ca4161f27804651fcda028a"
+  },
+  {
+   "path": "runs/short/teacher_pg_noiw/1/probe.json",
+   "bytes": 1013,
+   "sha256": "9efe42db07c7b636fc1831c3cad26a15dd37fc064c3592bcc3dfc53fd6bba08d"
+  },
+  {
+   "path": "runs/short/teacher_pg_noiw/2/config.json",
+   "bytes": 94,
+   "sha256": "024fd40df901bb3c122c2f5de7163cc5279829422ebbd64e653df9454f1c3f7f"
+  },
+  {
+   "path": "runs/short/teacher_pg_noiw/2/midterm_arm_hist.json",
+   "bytes": 1567,
+   "sha256": "f02ce958a68ba9e88332b246479d6b08dec192fda2ab1db93026036f0e47bf2c"
+  },
+  {
+   "path": "runs/short/teacher_pg_noiw/2/midterm_eval_means.json",
+   "bytes": 718,
+   "sha256": "b2648c25d5e9e2963676a4ed42ef039e873baa679303818a5fc22b25c0e799f3"
+  },
+  {
+   "path": "runs/short/teacher_pg_noiw/2/probe.json",
+   "bytes": 1018,
+   "sha256": "7ff7ecab0bf48a7bfa577166fd4922320923667dd362a72a40c7c8e03941b793"
+  },
+  {
+   "path": "runs/short/teacher_rpg/0/config.json",
+   "bytes": 73,
+   "sha256": "4ba2b9207e603bb21e514524c0ab252145117c00f6333954481749eb694af775"
+  },
+  {
+   "path": "runs/short/teacher_rpg/0/midterm_arm_hist.json",
+   "bytes": 1597,
+   "sha256": "2a22d365cfe15a8fb98aaa51b578273999c043412d4e8fd308610178c0900d79"
+  },
+  {
+   "path": "runs/short/teacher_rpg/0/midterm_eval_means.json",
+   "bytes": 711,
+   "sha256": "11c01380c8e6dc1b24a2f0e501af9a26862c23702ffb09839954fbdca3473bc9"
+  },
+  {
+   "path": "runs/short/teacher_rpg/0/probe.json",
+   "bytes": 1015,
+   "sha256": "706c48a7f81bbacdec1856a750a6ce0f6d39e8994ae6a878651d53bde48e5001"
+  },
+  {
+   "path": "runs/short/teacher_rpg/1/config.json",
+   "bytes": 73,
+   "sha256": "d5993d6ae0e0e98b28d75eae87b0f96512a8a5006b6ab5d06830e1bda455b8e1"
+  },
+  {
+   "path": "runs/short/teacher_rpg/1/midterm_arm_hist.json",
+   "bytes": 1602,
+   "sha256": "731462881aedfac9134d772dce9f9b3cbff0df7a8a084d827d979c31b056b0d4"
+  },
+  {
+   "path": "runs/short/teacher_rpg/1/midterm_eval_means.json",
+   "bytes": 721,
+   "sha256": "bf3841387a3756c14bc5c009dbcbd4bf571862b0c226e47551388d2827d83371"
+  },
+  {
+   "path": "runs/short/teacher_rpg/1/probe.json",
+   "bytes": 1014,
+   "sha256": "c8633dddc761e4b0e686cec176364b446c81d2d4e6c351879a6c04c03d0ab518"
+  },
+  {
+   "path": "runs/short/teacher_rpg/2/config.json",
+   "bytes": 73,
+   "sha256": "806eb5fad45cde1c3e1b4c7aa2bc1594bfb0cd27b770ac63026dcf671adffaef"
+  },
+  {
+   "path": "runs/short/teacher_rpg/2/midterm_arm_hist.json",
+   "bytes": 1573,
+   "sha256": "fdff5dda2024929e2e4ede7623e314dc3bc71e68f4467357396f9ca94f16feea"
+  },
+  {
+   "path": "runs/short/teacher_rpg/2/midterm_eval_means.json",
+   "bytes": 735,
+   "sha256": "9f1a09850fb998b91d14b1c504cf0f08dec1e81d730cecd66cbc3ef9afa0e3df"
+  },
+  {
+   "path": "runs/short/teacher_rpg/2/probe.json",
+   "bytes": 1010,
+   "sha256": "a2ed0f3fc2f048f381e794405ae46cbf4e37af08af95198bb9c90e0aac60bcc0"
+  },
+  {
    "path": "runs/short/teacher_rpg/3/arms.npy",
    "bytes": 5948,
    "sha256": "ec4a317139d88da3c6bff7b79bef9f222c7640ec00848ffd2116466b1942f786"
@@ -5870,6 +7077,66 @@
    "path": "runs/short/teacher_rpg_image/4/teacher.npz",
    "bytes": 559482,
    "sha256": "b6c6534c3dd235cffef29ca90861adeaa5dc2c8d23fd71ab85b8c7c1a8202997"
+  },
+  {
+   "path": "runs/short/teacher_spg/0/config.json",
+   "bytes": 73,
+   "sha256": "6021d6c805dc3fdacc9a02bb644ac28b1738b8305fbf55c8cfe6103e526963ee"
+  },
+  {
+   "path": "runs/short/teacher_spg/0/midterm_arm_hist.json",
+   "bytes": 1561,
+   "sha256": "293c7f7e6637777ab989e04f99f8c5708bbdec310140dee9158a9f38e0b68b5e"
+  },
+  {
+   "path": "runs/short/teacher_spg/0/midterm_eval_means.json",
+   "bytes": 721,
+   "sha256": "34c23c3f0d6f026b47833d9ab1688748bca58658f1b4a9e390427e8915e27144"
+  },
+  {
+   "path": "runs/short/teacher_spg/0/probe.json",
+   "bytes": 1009,
+   "sha256": "7a841f2b1f731ca48fe95d3dc4e6628ed90b012b5e6d140ce06089b1136ccdb2"
+  },
+  {
+   "path": "runs/short/teacher_spg/1/config.json",
+   "bytes": 73,
+   "sha256": "b397ba72c367aa1c7969fbf1601713bac41bba082d632e9b42b418123bfbdf2b"
+  },
+  {
+   "path": "runs/short/teacher_spg/1/midterm_arm_hist.json",
+   "bytes": 1563,
+   "sha256": "fde4f4029bc6a610b13247897014f731b69c8ae0b755b6e35b0c07e0fb6ff3a9"
+  },
+  {
+   "path": "runs/short/teacher_spg/1/midterm_eval_means.json",
+   "bytes": 711,
+   "sha256": "d07b2b636a0be0114eb1f94bf61814b6a715ab279cbc83a27283f1c4c630c6da"
+  },
+  {
+   "path": "runs/short/teacher_spg/1/probe.json",
+   "bytes": 1010,
+   "sha256": "3fcb54bd6363cc9ba496475f3f8a6a0be427ee9cdf8cc907aa9e20be01d86a16"
+  },
+  {
+   "path": "runs/short/teacher_spg/2/config.json",
+   "bytes": 73,
+   "sha256": "1fc14f1c65d5965747a096c64aeec7a857369c017332a307eb57db5f25be368f"
+  },
+  {
+   "path": "runs/short/teacher_spg/2/midterm_arm_hist.json",
+   "bytes": 1557,
+   "sha256": "90122c8e9fdd47d01dfabd156b38234112ed1940785372d3842bb2ec99e6af91"
+  },
+  {
+   "path": "runs/short/teacher_spg/2/midterm_eval_means.json",
+   "bytes": 743,
+   "sha256": "14b3f5f5a4b272793f6e243cf756c4b87feaffce4db9635c16873e6e7ca5e57e"
+  },
+  {
+   "path": "runs/short/teacher_spg/2/probe.json",
+   "bytes": 1007,
+   "sha256": "5d762b75887e191fbc51355cb1c8e72aa07b0b31cd10a6300f1659e900670b8a"
   },
   {
    "path": "runs/short/teacher_spg/3/arms.npy",
@@ -6097,14 +7364,19 @@
    "sha256": "1d28c39d3d722d7e27620d45684f188c12bf3d4b9f3300fef503ad38e32ef13d"
   },
   {
+   "path": "summary/midterm_short_summary.json",
+   "bytes": 140472,
+   "sha256": "137c3c378124319deef23bb7e6d5db8361f669a698b7cd819d057181bc89a233"
+  },
+  {
    "path": "summary/short_summary.json",
    "bytes": 171844,
    "sha256": "ee40bdcba393a768df6846a162ef942df9dde29473aebc564b06b984889eb142"
   },
   {
    "path": "tables/arm_counts.csv",
-   "bytes": 3496632,
-   "sha256": "955b0d0aa82b74aa193485e3f77c184f86cb73b350eab1b57a7b0b46a34c1dfe"
+   "bytes": 4146038,
+   "sha256": "9a9cd4b3b9c0cf101dfec93371d3b7c38781d544dc545f0232c3886eca27bb37"
   },
   {
    "path": "tables/arms.csv",
@@ -6133,18 +7405,18 @@
   },
   {
    "path": "tables/conditions.csv",
-   "bytes": 154199,
-   "sha256": "6ac30c4492027ee641cf4bd6667470715e4d7f71716026fad766deaadf537676"
+   "bytes": 264862,
+   "sha256": "cb847007613925eb19bb251271c4822dc668c68d56af04a1c90e7f7a3db536e5"
   },
   {
    "path": "tables/exposure_curves.csv",
-   "bytes": 506212,
-   "sha256": "9cfbfb16641a9f50ff4a251198f44b9d11079ef1d09f5ac4b76150dd16233f50"
+   "bytes": 601284,
+   "sha256": "6b7f6b8a5720948f29b767a7a6431119949c1ebf7699250527217197b8ae1117"
   },
   {
    "path": "tables/paired_diffs.csv",
-   "bytes": 15896,
-   "sha256": "482885d02e30a595c57fecad8f0785951be9e15ca710c031ae9bcd8fe3897f24"
+   "bytes": 17222,
+   "sha256": "c86da89746a1dfeff5c5c3caf60962d44301e7d511cabc2f62706db1c34e511f"
   },
   {
    "path": "tables/reward_diag.csv",
@@ -6158,8 +7430,8 @@
   },
   {
    "path": "tables/runs.csv",
-   "bytes": 60275,
-   "sha256": "e6397e5aa91b05ccb84f5414882b8baaf59dd4f675772502b66586be5d2ae8e9"
+   "bytes": 84415,
+   "sha256": "192dc9a157719fd90f6d65a0149f6f286fc4740b0ad81e974ad3c00563fdb64c"
   },
   {
    "path": "tables/teacher_policy.csv",

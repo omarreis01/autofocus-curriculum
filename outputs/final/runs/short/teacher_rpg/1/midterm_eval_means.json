@@ -1,0 +1,27 @@
+{
+ "clean": 0.9029,
+ "seen_mean": 0.8053133333333332,
+ "unseen_mean": 0.8235061538461538,
+ "all_mean": 0.8177610526315788,
+ "corruption_mean": {
+  "gaussian_noise": 0.7475200000000001,
+  "shot_noise": 0.78552,
+  "impulse_noise": 0.7131399999999999,
+  "speckle_noise": 0.7854599999999999,
+  "defocus_blur": 0.8593200000000001,
+  "glass_blur": 0.78218,
+  "motion_blur": 0.8049199999999999,
+  "zoom_blur": 0.8439,
+  "gaussian_blur": 0.83578,
+  "snow": 0.8365199999999999,
+  "frost": 0.85656,
+  "fog": 0.81806,
+  "spatter": 0.8489599999999999,
+  "brightness": 0.8907399999999999,
+  "contrast": 0.70578,
+  "saturate": 0.86026,
+  "elastic_transform": 0.8444800000000001,
+  "pixelate": 0.873,
+  "jpeg_compression": 0.84536
+ }
+}

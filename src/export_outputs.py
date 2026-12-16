@@ -47,7 +47,7 @@ def run_row(b, c, s, d, cfg):
     p = json.loads((d / "probe.json").read_text()) if (d / "probe.json").exists() else {}
     m = [json.loads(l) for l in (d / "metrics.jsonl").read_text().splitlines()]
     cm = e["corruption_mean"]
-    row = {"budget": b, "condition": c, "seed": s, "epochs": cfg.get("epochs"), "norm": cfg.get("norm", "bn"),
+    row = {"budget": b, "condition": c, "seed": s, "source": "final", "epochs": cfg.get("epochs"), "norm": cfg.get("norm", "bn"),
            "clean": e["clean"], "c_seen": e["seen_mean"], "c_unseen": e["unseen_mean"], "c_all": e["all_mean"],
            "c_noise": np.mean([cm[k] for k in ("gaussian_noise", "shot_noise", "impulse_noise", "speckle_noise")])}
     row |= {f"c_{k}": cm[k] for k in CORRUPTIONS}
@@ -125,6 +125,82 @@ def export_checks(checks, src, out, t):
     write_csv(t / "attack_sweep.csv", ["budget", "condition", "seed", "attack", "eps_over_255", "accuracy", "n_images"], sweep)
 
 
+PAIRS = ("staircase_vs_shuffled_staircase", "staircase_vs_reverse", "shuffled_staircase_vs_reverse", "teacher_pg_vs_shuffled",
+         "random_vs_staircase", "random_vs_shuffled_staircase", "random_vs_random_image", "random_vs_random_blur",
+         "random_vs_teacher_rpg", "random_vs_teacher_tpg", "teacher_pg_image_vs_random_image",
+         "teacher_rpg_image_vs_random_image")
+PAIR_METRICS = ("clean", "c_seen", "c_unseen", "c_noise", "c_contrast", "lf_pref_2", "highpass_1", "pgd10_1", "pgd10_2")
+
+
+def midterm_rows(summary, budget, have, cfgdir, out):
+    # Runs that exist only in the midterm summary (collect.py format): one row per (condition, seed) not in `have`.
+    rows, arm_rows, curves = [], [], []
+    for c, r in sorted(summary.items()):
+        probes = {Path(p["ckpt"]).parent.name: p for p in r.get("probe", [])}
+        for i, s in enumerate(r["seeds"]):
+            if (budget, c, int(s)) in have:
+                continue
+            cfg = json.loads((cfgdir / budget / f"{c}_s{s}.json").read_text())
+            cm = {k: v[i] for k, v in r["corruption_mean"].items()}
+            e = {"clean": r["clean"][i], "seen_mean": r["seen_mean"][i], "unseen_mean": r["unseen_mean"][i],
+                 "all_mean": r["all_mean"][i], "corruption_mean": cm}
+            dst = out / "runs" / budget / c / s
+            dst.mkdir(parents=True, exist_ok=True)
+            (dst / "config.json").write_text(json.dumps(cfg, indent=1) + "\n")
+            (dst / "midterm_eval_means.json").write_text(json.dumps(e, indent=1) + "\n")
+            (dst / "midterm_arm_hist.json").write_text(json.dumps(r["arm_hist"][i]) + "\n")
+            if s in probes:
+                (dst / "probe.json").write_text(json.dumps(probes[s], indent=1) + "\n")
+            rows.append(summary_row(budget, c, int(s), cfg, e, probes.get(s, {})))
+            for ep, cnt in enumerate(r["arm_hist"][i]):
+                arm_rows.extend([budget, c, int(s), ep + 1, arm, k, "batches"] for arm, k in enumerate(cnt) if k)
+                curves.append((budget, c, int(s), ep + 1, np.array(cnt, dtype=float)))
+    return rows, arm_rows, curves
+
+
+def summary_row(b, c, s, cfg, e, p):
+    cm = e["corruption_mean"]
+    row = {"budget": b, "condition": c, "seed": s, "source": "midterm", "epochs": cfg.get("epochs"), "norm": cfg.get("norm", "bn"),
+           "clean": e["clean"], "c_seen": e["seen_mean"], "c_unseen": e["unseen_mean"], "c_all": e["all_mean"],
+           "c_noise": np.mean([cm[k] for k in ("gaussian_noise", "shot_noise", "impulse_noise", "speckle_noise")])}
+    row |= {f"c_{k}": cm[k] for k in CORRUPTIONS}
+    for sg in SIGMAS:
+        row[f"lowpass_{sg[0]}"] = p.get("lowpass", {}).get(sg)
+        row[f"highpass_{sg[0]}"] = p.get("highpass", {}).get(sg)
+        h = p.get("hybrid", {}).get(sg, {})
+        row[f"lf_pref_{sg[0]}"] = h.get("bias")
+        row[f"hybrid_p_low_{sg[0]}"] = h.get("p_low")
+        row[f"hybrid_p_high_{sg[0]}"] = h.get("p_high")
+    for k in EPS:
+        n = k.split("/")[0]
+        row[f"fgsm_{n}"] = p.get("fgsm", {}).get(k)
+        row[f"fgsm_matched_{n}"] = None
+        row[f"rand10_matched_{n}"] = None
+        row[f"pgd10_{n}"] = p.get("pgd10", {}).get(k)
+    row["pgd_clean"] = p.get("pgd_clean_fp32")
+    row["final_train_loss"] = None
+    row["train_sec"] = None
+    return {k: (r6(v) if isinstance(v, (float, np.floating)) else v) for k, v in row.items()}
+
+
+def paired(rows):
+    by = {(r["budget"], r["condition"], r["seed"]): r for r in rows}
+    out = []
+    for b in ("full", "short"):
+        for name in PAIRS:
+            x, y = name.split("_vs_")
+            seeds = sorted(s for (bb, c, s) in by if bb == b and c == x and (b, y, s) in by)
+            if len(seeds) < 2:
+                continue
+            for m in PAIR_METRICS:
+                d = [by[(b, x, s)][m] - by[(b, y, s)][m] for s in seeds if by[(b, x, s)][m] is not None and by[(b, y, s)][m] is not None]
+                if len(d) < 2:
+                    continue
+                n, mean, sd, lo, hi = ci(d)
+                out.append([b, name, m, n, ";".join(map(str, seeds)), r6(mean), r6(sd), r6(hi - mean)])
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True)
@@ -132,6 +208,8 @@ def main():
     ap.add_argument("--configs", default="configs")
     ap.add_argument("--manifest-extra", default=None)
     ap.add_argument("--checks", default=None, help="results of colab/run_checks.sh: <budget>/<condition>/<seed>/*.json")
+    ap.add_argument("--midterm-summary", default=None, help="midterm collect.py summary; adds runs not in --src")
+    ap.add_argument("--midterm-budget", default="short")
     a = ap.parse_args()
     src, out, cfgdir = Path(a.src).expanduser(), Path(a.out), Path(a.configs)
     if out.exists():
@@ -192,18 +270,34 @@ def main():
                 for arm, m in fifth["arms"].items():
                     realized.append([b, c, s, fifth["fifth"], int(arm), m["count"], r6(m["mean"]), r6(m["std"])])
 
+    if a.midterm_summary:
+        have = {(r["budget"], r["condition"], r["seed"]) for r in rows}
+        mrows, marm, mcur = midterm_rows(json.loads(Path(a.midterm_summary).expanduser().read_text()), a.midterm_budget,
+                                         have, cfgdir, out)
+        rows += mrows
+        arm_rows += marm
+        sig = np.array([a_[0] for a_ in arms])
+        con = np.array([a_[1] for a_ in arms])
+        for b, c, s, ep, cnt in mcur:
+            sh = cnt / max(1, cnt.sum())
+            curves.append([b, c, s, ep, r6((sh * sig).sum()), r6((sh * con).sum()), r6(sh[15]), r6(sh[0])])
+        (out / "summary").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(Path(a.midterm_summary).expanduser(), out / "summary" / f"midterm_{a.midterm_budget}_summary.json")
+    rows.sort(key=lambda r: (r["budget"], r["condition"], r["seed"]))
     t = out / "tables"
     hdr = list(rows[0])
     write_csv(t / "runs.csv", hdr, [[r.get(k) for k in hdr] for r in rows])
-    metrics = [k for k in hdr if k not in ("budget", "condition", "seed", "epochs", "norm")]
+    metrics = [k for k in hdr if k not in ("budget", "condition", "seed", "source", "epochs", "norm")]
     agg = []
     for b, c in sorted({(r["budget"], r["condition"]) for r in rows}):
         grp = [r for r in rows if (r["budget"], r["condition"]) == (b, c)]
-        seeds = ";".join(str(r["seed"]) for r in sorted(grp, key=lambda r: r["seed"]))
+        grp.sort(key=lambda r: r["seed"])
+        seeds = ";".join(str(r["seed"]) for r in grp)
+        sources = ";".join(f'{r["source"]}:{r["seed"]}' for r in grp)
         for k in metrics:
             n, mean, sd, lo, hi = ci([r[k] for r in grp])
-            agg.append([b, c, k, n, seeds, r6(mean), r6(sd), r6(lo), r6(hi)])
-    write_csv(t / "conditions.csv", ["budget", "condition", "metric", "n", "seeds", "mean", "sd", "ci95_lo", "ci95_hi"], agg)
+            agg.append([b, c, k, n, seeds, sources, r6(mean), r6(sd), r6(lo), r6(hi)])
+    write_csv(t / "conditions.csv", ["budget", "condition", "metric", "n", "seeds", "sources", "mean", "sd", "ci95_lo", "ci95_hi"], agg)
     write_csv(t / "cifar10c_severity.csv", ["budget", "condition", "seed", "corruption", "severity", "seen", "accuracy"], sev)
     write_csv(t / "training_curves.csv", ["budget", "condition", "seed", "epoch", "train_loss", "test_acc_running_bn", "sec"], train_rows)
     write_csv(t / "arm_counts.csv", ["budget", "condition", "seed", "epoch", "arm", "count", "unit"], arm_rows)
@@ -215,15 +309,7 @@ def main():
     write_csv(t / "reward_realized.csv", ["budget", "condition", "seed", "fifth", "arm", "steps", "raw_reward_mean",
                                           "raw_reward_sd"], realized)
     write_csv(t / "arms.csv", ["arm", "sigma", "contrast"], [[i, s_, c_] for i, (s_, c_) in enumerate(arms)])
-    dig = src / "results" / "final_digest.json"
-    if dig.exists():
-        prs = []
-        for b, pairs in json.loads(dig.read_text()).get("paired", {}).items():
-            for name, v in pairs.items():
-                for k, x in v.items():
-                    if isinstance(x, list) and len(x) == 3:
-                        prs.append([b, name, k, v["n"], ";".join(v["seeds"]), x[0], x[1], x[2]])
-        write_csv(t / "paired_diffs.csv", ["budget", "pair", "metric", "n", "seeds", "mean_diff", "sd", "ci95_half"], prs)
+    write_csv(t / "paired_diffs.csv", ["budget", "pair", "metric", "n", "seeds", "mean_diff", "sd", "ci95_half"], paired(rows))
 
     if a.checks:
         export_checks(Path(a.checks).expanduser(), src, out, t)

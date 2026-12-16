@@ -1,0 +1,5 @@
+{
+ "seed": 2,
+ "epochs": 30,
+ "condition": "reverse"
+}

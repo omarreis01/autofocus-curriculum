@@ -1,0 +1,6 @@
+{
+ "seed": 0,
+ "epochs": 30,
+ "condition": "random",
+ "norm": "gn"
+}
