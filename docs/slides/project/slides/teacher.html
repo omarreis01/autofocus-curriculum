@@ -1,0 +1,20 @@
+<section id="teacher">
+<p class="eyebrow">SETUP</p>
+<h2 style="width:1550px">A bandit picks one of 16 blur and contrast levels before every training step</h2>
+<div class="row" style="flex:1;gap:64px;align-items:center">
+<div class="col" style="gap:18px;flex:1.2">
+<div class="step rise" style="--i:1"><h3>1 · Pick an arm (σ, c)</h3><p>Exp3.S bandit (Graves et al. 2017)</p></div>
+<div class="step rise" style="--i:2"><h3>2 · Degrade the batch, take one SGD step</h3><p>CIFAR-10, ResNet-18, 30 or 100 epochs, 5 seeds</p></div>
+<div class="step rise" style="--i:3"><h3>3 · Reward = learning progress</h3><p>Raw loss drop (PG), on a fresh batch (SPG), relative (RPG), on sharp images (TPG); ALP-GMM; per-image versions</p></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;width:560px">
+<div style="display:flex;gap:12px;padding-left:120px"><p class="small" style="width:96px;text-align:center">c 1</p><p class="small" style="width:96px;text-align:center">0.6</p><p class="small" style="width:96px;text-align:center">0.35</p><p class="small" style="width:96px;text-align:center">0.2</p></div>
+<div style="display:flex;gap:12px;align-items:center"><p class="small" style="width:108px">σ 0</p><div class="s0 cell0" style="width:96px;height:72px;border-radius:8px"></div><div class="s0 cell0" style="width:96px;height:72px;border-radius:8px;opacity:0.75"></div><div class="s0 cell0" style="width:96px;height:72px;border-radius:8px;opacity:0.5"></div><div class="s0 cell0" style="width:96px;height:72px;border-radius:8px;opacity:0.3"></div></div>
+<div style="display:flex;gap:12px;align-items:center"><p class="small" style="width:108px">σ 0.75</p><div class="s1" style="width:96px;height:72px;border-radius:8px"></div><div class="s1" style="width:96px;height:72px;border-radius:8px;opacity:0.75"></div><div class="s1" style="width:96px;height:72px;border-radius:8px;opacity:0.5"></div><div class="s1" style="width:96px;height:72px;border-radius:8px;opacity:0.3"></div></div>
+<div style="display:flex;gap:12px;align-items:center"><p class="small" style="width:108px">σ 1.5</p><div class="s2" style="width:96px;height:72px;border-radius:8px"></div><div class="s2" style="width:96px;height:72px;border-radius:8px;opacity:0.75"></div><div class="s2" style="width:96px;height:72px;border-radius:8px;opacity:0.5"></div><div class="s2" style="width:96px;height:72px;border-radius:8px;opacity:0.3"></div></div>
+<div style="display:flex;gap:12px;align-items:center"><p class="small" style="width:108px">σ 3</p><div class="s3" style="width:96px;height:72px;border-radius:8px"></div><div class="s3" style="width:96px;height:72px;border-radius:8px;opacity:0.75"></div><div class="s3" style="width:96px;height:72px;border-radius:8px;opacity:0.5"></div><div class="s3" style="width:96px;height:72px;border-radius:8px;opacity:0.3"></div></div>
+<p class="small" style="padding-left:120px">Darker: more blur. Fainter: lower contrast. Arm 0 is sharp, arm 15 the most degraded.</p>
+</div>
+</div>
+<aside>Before every step the bandit picks a blur level sigma and a contrast level c. The batch is degraded, the network takes one step, and the bandit is rewarded by learning progress, measured four ways. We measure robustness only after training: CIFAR-10-C corruptions, split into corruptions similar to our degradations (seen) and the rest (unseen), a low-frequency preference measure, and adversarial attacks.</aside>
+</section>

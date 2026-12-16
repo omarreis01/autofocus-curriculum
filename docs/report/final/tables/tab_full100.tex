@@ -1,0 +1,24 @@
+\begin{tabular}{lcccccccc}
+\hline
+Condition & Clean & C-seen & C-unseen & Noise & C-contr. & LF pref. & HP $\sigma$1 & PGD \\
+\hline
+\multicolumn{9}{l}{\textit{Fixed orders and sharp}} \\
+\texttt{sharp} & $94.9{\scriptstyle\,\pm0.3}$ & $73.2{\scriptstyle\,\pm0.6}$ & $74.7{\scriptstyle\,\pm0.4}$ & $53.8{\scriptstyle\,\pm1.4}$ & $76.4{\scriptstyle\,\pm0.7}$ & $4.6{\scriptstyle\,\pm0.2}$ & $84.5{\scriptstyle\,\pm0.9}$ & $44.3{\scriptstyle\,\pm1.1}$ \\
+\texttt{staircase} & $93.3{\scriptstyle\,\pm0.3}$ & $76.6{\scriptstyle\,\pm0.7}$ & $78.7{\scriptstyle\,\pm0.6}$ & $64.0{\scriptstyle\,\pm1.7}$ & $71.6{\scriptstyle\,\pm0.8}$ & $12.0{\scriptstyle\,\pm1.2}$ & $74.6{\scriptstyle\,\pm0.6}$ & $56.5{\scriptstyle\,\pm1.7}$ \\
+\texttt{shuffled\_staircase} & $93.4{\scriptstyle\,\pm0.1}$ & $82.0{\scriptstyle\,\pm0.7}$ & $83.4{\scriptstyle\,\pm0.4}$ & $73.4{\scriptstyle\,\pm1.4}$ & $73.2{\scriptstyle\,\pm1.3}$ & $11.9{\scriptstyle\,\pm0.8}$ & $76.2{\scriptstyle\,\pm1.0}$ & $59.8{\scriptstyle\,\pm1.4}$ \\
+\texttt{reverse} & $86.1{\scriptstyle\,\pm0.5}$ & $81.2{\scriptstyle\,\pm0.7}$ & $71.5{\scriptstyle\,\pm0.8}$ & $50.5{\scriptstyle\,\pm2.1}$ & $75.0{\scriptstyle\,\pm1.7}$ & $11.2{\scriptstyle\,\pm0.6}$ & $75.0{\scriptstyle\,\pm1.1}$ & $18.1{\scriptstyle\,\pm0.7}$ \\
+\multicolumn{9}{l}{\textit{Uniform mixing}} \\
+\texttt{random} & $92.0{\scriptstyle\,\pm0.3}$ & $85.0{\scriptstyle\,\pm0.5}$ & $84.6{\scriptstyle\,\pm0.1}$ & $77.5{\scriptstyle\,\pm0.3}$ & $72.3{\scriptstyle\,\pm1.1}$ & $23.7{\scriptstyle\,\pm1.0}$ & $66.4{\scriptstyle\,\pm1.4}$ & $57.5{\scriptstyle\,\pm1.5}$ \\
+\texttt{random\_blur} & $92.7{\scriptstyle\,\pm0.1}$ & $85.1{\scriptstyle\,\pm0.4}$ & $83.9{\scriptstyle\,\pm0.4}$ & $75.3{\scriptstyle\,\pm1.4}$ & $69.8{\scriptstyle\,\pm1.0}$ & $27.7{\scriptstyle\,\pm1.3}$ & $67.4{\scriptstyle\,\pm1.3}$ & $58.0{\scriptstyle\,\pm0.4}$ \\
+\texttt{random\_image} & $91.3{\scriptstyle\,\pm0.2}$ & $89.5{\scriptstyle\,\pm0.1}$ & $83.5{\scriptstyle\,\pm0.2}$ & $75.0{\scriptstyle\,\pm0.9}$ & $91.0{\scriptstyle\,\pm0.1}$ & $30.4{\scriptstyle\,\pm1.1}$ & $84.5{\scriptstyle\,\pm0.6}$ & $34.4{\scriptstyle\,\pm1.0}$ \\
+\multicolumn{9}{l}{\textit{Teachers and shuffled teacher log}} \\
+\texttt{teacher\_pg} & $86.1{\scriptstyle\,\pm0.3}$ & $81.6{\scriptstyle\,\pm0.4}$ & $79.9{\scriptstyle\,\pm0.3}$ & $76.5{\scriptstyle\,\pm0.7}$ & $63.8{\scriptstyle\,\pm0.7}$ & $67.1{\scriptstyle\,\pm1.3}$ & $27.8{\scriptstyle\,\pm1.7}$ & $46.6{\scriptstyle\,\pm1.2}$ \\
+\texttt{shuffled} & $85.6{\scriptstyle\,\pm0.4}$ & $81.0{\scriptstyle\,\pm0.4}$ & $79.5{\scriptstyle\,\pm0.1}$ & $76.6{\scriptstyle\,\pm0.5}$ & $63.0{\scriptstyle\,\pm0.9}$ & $68.8{\scriptstyle\,\pm1.2}$ & $26.8{\scriptstyle\,\pm1.9}$ & $48.3{\scriptstyle\,\pm1.1}$ \\
+\texttt{teacher\_spg} & $87.1{\scriptstyle\,\pm0.3}$ & $82.2{\scriptstyle\,\pm0.2}$ & $80.6{\scriptstyle\,\pm0.3}$ & $76.6{\scriptstyle\,\pm0.6}$ & $64.6{\scriptstyle\,\pm0.6}$ & $60.9{\scriptstyle\,\pm1.4}$ & $35.1{\scriptstyle\,\pm2.5}$ & $48.8{\scriptstyle\,\pm1.2}$ \\
+\texttt{teacher\_rpg} & $92.1{\scriptstyle\,\pm0.3}$ & $85.8{\scriptstyle\,\pm0.1}$ & $83.9{\scriptstyle\,\pm0.1}$ & $74.7{\scriptstyle\,\pm0.5}$ & $72.4{\scriptstyle\,\pm0.7}$ & $14.8{\scriptstyle\,\pm1.0}$ & $69.9{\scriptstyle\,\pm2.4}$ & $50.5{\scriptstyle\,\pm0.4}$ \\
+\texttt{teacher\_tpg} & $91.6{\scriptstyle\,\pm0.3}$ & $85.7{\scriptstyle\,\pm0.1}$ & $83.9{\scriptstyle\,\pm0.3}$ & $75.8{\scriptstyle\,\pm1.0}$ & $72.1{\scriptstyle\,\pm0.4}$ & $21.7{\scriptstyle\,\pm2.1}$ & $65.1{\scriptstyle\,\pm3.5}$ & $49.6{\scriptstyle\,\pm0.5}$ \\
+\texttt{teacher\_alp} & $90.3{\scriptstyle\,\pm0.2}$ & $84.5{\scriptstyle\,\pm0.3}$ & $83.4{\scriptstyle\,\pm0.4}$ & $77.6{\scriptstyle\,\pm1.2}$ & $69.3{\scriptstyle\,\pm0.8}$ & $41.6{\scriptstyle\,\pm0.9}$ & $52.5{\scriptstyle\,\pm3.1}$ & $54.0{\scriptstyle\,\pm2.3}$ \\
+\texttt{teacher\_pg\_image} & $83.9{\scriptstyle\,\pm0.3}$ & $82.3{\scriptstyle\,\pm0.3}$ & $76.8{\scriptstyle\,\pm0.2}$ & $71.7{\scriptstyle\,\pm0.7}$ & $80.7{\scriptstyle\,\pm0.9}$ & $63.7{\scriptstyle\,\pm0.9}$ & $51.0{\scriptstyle\,\pm4.7}$ & $21.6{\scriptstyle\,\pm1.4}$ \\
+\texttt{teacher\_rpg\_image} & $94.3{\scriptstyle\,\pm0.1}$ & $87.3{\scriptstyle\,\pm0.3}$ & $77.7{\scriptstyle\,\pm0.6}$ & $57.4{\scriptstyle\,\pm2.2}$ & $92.9{\scriptstyle\,\pm0.1}$ & $7.4{\scriptstyle\,\pm0.1}$ & $86.2{\scriptstyle\,\pm0.3}$ & $35.1{\scriptstyle\,\pm1.1}$ \\
+\hline
+\end{tabular}

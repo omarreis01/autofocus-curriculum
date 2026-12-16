@@ -1,0 +1,14 @@
+<section id="landscape" class="fig">
+<p class="eyebrow">ALL 15 CONDITIONS · 100 EPOCHS</p>
+<h2 style="width:1650px">Constant mixing sits at the top; uniform random is as good as any teacher</h2>
+<div class="figure" style="gap:44px">
+<img src="/_blob/3d026f77ed71e0fbcaf25a760c7f6520" alt="Clean accuracy against unseen-corruption accuracy for all 15 conditions at 100 epochs" style="width:1163px;height:620px;object-fit:contain">
+<div class="side" style="width:450px">
+<p class="num-sm">84.6</p>
+<p>unseen-corruption accuracy of a uniform random arm per batch, the best of 15</p>
+<p>The top group (83.4–84.6) keeps degraded images in every phase of training.</p>
+<p class="small">Raw-gain teachers and their shuffled logs lose 5–8 points of clean accuracy.</p>
+</div>
+</div>
+<aside>Every condition on one plot. The top group is random, random blur, the relative and transfer-progress teachers, per-image random, the shuffled staircase and ALP-GMM. What they share is moderate amounts of degraded images throughout training. The simplest schedule, a uniform random arm per batch, is as good as any teacher.</aside>
+</section>

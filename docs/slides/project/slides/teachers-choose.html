@@ -1,0 +1,14 @@
+<section id="teachers-choose" class="fig">
+<p class="eyebrow">FINDING 1 · WHAT THE TEACHERS CHOSE</p>
+<h2 style="width:1650px">No teacher started blurred and became sharp</h2>
+<div class="figure" style="gap:44px">
+<img src="/_blob/94f847ae45c760372f5ff86f0aad7f77" alt="Mean blur per epoch for seven teachers, compared with the staircase and the uniform level" style="width:1200px;height:600px;object-fit:contain">
+<div class="side" style="width:420px">
+<p class="num-sm">82%</p>
+<p>of the raw-gain teacher’s batches use the most degraded arm in the second fifth of training</p>
+<p>Transfer progress goes the other way: σ 0.82 → 2.43</p>
+<p class="small">Dashed: staircase. Dotted: uniform choice. 5 seeds, 100 epochs.</p>
+</div>
+</div>
+<aside>If H1 held, a teacher’s curve would look like the dashed staircase: high blur early, low blur late. None does. Raw prediction gain jumps to the most degraded arm and stays there. Relative gain stays close to uniform. Transfer progress, measured on sharp images, does the opposite of infancy: sharp early, blurred late. The per-image relative teacher ends up on sharp images. Under these conditions we did not observe the developmental sequence.</aside>
+</section>

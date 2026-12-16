@@ -1,0 +1,22 @@
+\begin{tabular}{lccccccccc}
+\hline
+ & \multicolumn{3}{c}{$\epsilon = 1/255$} & \multicolumn{3}{c}{$\epsilon = 2/255$} & $8/255$ & $2/255$ &  \\
+Condition & FGSM & PGD-10 & PGD-50$\times$2 & FGSM & PGD-10 & PGD-50$\times$2 & PGD-50$\times$2 & Transfer & $n$ \\
+\hline
+\texttt{sharp} & 64.7 & 43.1 & 40.7 & 50.1 & 11.1 & 8.2 & 0.0 & -- & 2 \\
+\texttt{staircase} & 66.1 & 55.9 & 54.9 & 45.3 & 18.2 & 15.7 & 0.0 & 84.3 & 2 \\
+\texttt{shuffled\_staircase} & 68.0 & 60.3 & 59.8 & 50.6 & 27.1 & 24.9 & 0.0 & 87.5 & 2 \\
+\texttt{reverse} & 31.2 & 17.4 & 16.1 & 14.9 & 1.6 & 1.1 & 0.0 & -- & 2 \\
+\texttt{random} & 66.7 & 56.8 & 56.0 & 48.5 & 24.9 & 22.8 & 0.2 & -- & 2 \\
+\texttt{random\_blur} & 67.2 & 58.5 & 57.5 & 50.8 & 27.0 & 24.7 & 0.1 & -- & 2 \\
+\texttt{random\_image} & 52.6 & 34.4 & 32.4 & 38.6 & 9.0 & 7.3 & 0.1 & -- & 2 \\
+\texttt{teacher\_pg} & 55.5 & 46.7 & 46.2 & 37.0 & 17.6 & 16.0 & 0.1 & 85.5 & 2 \\
+\texttt{shuffled} & 56.1 & 48.8 & 47.9 & 37.0 & 17.9 & 16.8 & 0.0 & 85.0 & 2 \\
+\texttt{teacher\_spg} & 56.9 & 47.8 & 47.2 & 38.2 & 18.6 & 17.1 & 0.1 & 85.5 & 2 \\
+\texttt{teacher\_rpg} & 62.7 & 50.6 & 49.6 & 45.6 & 18.6 & 16.8 & 0.1 & 89.1 & 2 \\
+\texttt{teacher\_tpg} & 61.6 & 49.0 & 47.8 & 45.6 & 18.2 & 16.2 & 0.1 & 88.9 & 2 \\
+\texttt{teacher\_alp} & 62.4 & 53.4 & 52.8 & 45.8 & 22.8 & 20.9 & 0.1 & 87.9 & 2 \\
+\texttt{teacher\_pg\_image} & 35.9 & 20.7 & 19.4 & 19.9 & 3.5 & 3.1 & 0.0 & 81.2 & 2 \\
+\texttt{teacher\_rpg\_image} & 57.9 & 35.3 & 32.5 & 44.8 & 8.5 & 6.1 & 0.0 & 73.2 & 2 \\
+\hline
+\end{tabular}

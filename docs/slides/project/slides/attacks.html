@@ -1,0 +1,15 @@
+<section id="attacks" class="fig">
+<p class="eyebrow">ADVERSARIAL · SAME PERTURBATION BUDGET</p>
+<h2 style="width:1650px">Same-budget attacks show the usual ordering: no sign of gradient masking</h2>
+<div class="figure" style="gap:44px">
+<img src="/_blob/36b3707e733574fb62aa00db61b355e5" alt="Accuracy against attack budget for FGSM, PGD-10, PGD-50 with restarts and transfer attacks, for six conditions" style="width:1080px;height:630px;object-fit:contain">
+<div class="side list" style="width:540px;gap:20px">
+<p style="font-size:28px"><b>PGD-50 ≤ PGD-10 ≤ FGSM</b> at every ε and condition</p>
+<p style="font-size:28px"><b>PGD reaches 0%</b> by 8/255</p>
+<p style="font-size:28px"><b>Rankings stable</b> under the stronger attack (Kendall τ 0.89–0.98)</p>
+<p style="font-size:28px"><b>Transfer from the sharp model</b> is far weaker than direct attacks</p>
+<p class="small">Most robust under PGD: shuffled staircase, random blur, random.</p>
+</div>
+</div>
+<aside>The advisor’s sixth point. At the midterm we compared FGSM at 2/255 with PGD at 1/255. Now every attack uses the same budget on the same images. All the standard checks for gradient masking pass: iterative attacks are stronger, accuracy goes to zero at large budgets, black-box transfer is weaker than white-box, and the ranking of conditions does not change. So the PGD results can be read at face value.</aside>
+</section>

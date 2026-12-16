@@ -1,0 +1,11 @@
+<section id="contrast" class="fig">
+<p class="eyebrow">CONTRAST · TRAINING OR NORMALISATION?</p>
+<h2 style="width:1650px">Normalisation explains most of the contrast effect</h2>
+<img src="/_blob/0db8a6a3f3f3727d9dcafcbebd83346c" alt="Panel a: contrast-corruption accuracy by training schedule and normalisation; panel b: standard against test-set BatchNorm statistics" style="width:1371px;height:560px;object-fit:contain;align-self:center">
+<div class="take">
+<div><p class="num-sm">73.7 → 92.3</p><p>sharp vs per-image contrast</p></div>
+<div><p class="num-sm">73.5 → 88.6</p><p>sharp, test-set BN statistics</p></div>
+<div><p class="num-sm">0.99</p><p>feature size kept at contrast 0.2</p></div>
+</div>
+<aside>The advisor’s fourth point. With one contrast level per batch, BatchNorm’s batch statistics cancel the change, so the network barely sees it: the first-layer features keep 99% of their size at contrast 0.2. Re-scoring each model with the test set’s own statistics lifts even sharp-only training by 15 points: the contrast corruption is mostly a global shift that normalisation removes. Contrast varied inside a batch is learned for real: 92 under either evaluation.</aside>
+</section>

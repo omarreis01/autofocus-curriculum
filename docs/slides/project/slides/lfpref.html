@@ -1,0 +1,11 @@
+<section id="lfpref" class="fig">
+<p class="eyebrow">WHY · AMOUNT VERSUS TIMING</p>
+<h2 style="width:1650px;font-size:46px">Amount of blur sets frequency reliance; timing sets robustness</h2>
+<img src="/_blob/0fa5e24a7596ced85edf88f6000362bc" alt="Mean blur over training against low-frequency preference and against unseen-corruption accuracy, for the 15 conditions" style="width:1244px;height:560px;object-fit:contain;align-self:center">
+<div class="take">
+<div><p class="num-sm">r = 0.97</p><p>mean blur vs low-frequency preference</p></div>
+<div><p class="num-sm">r = 0.23</p><p>mean blur vs unseen corruptions</p></div>
+<div><p>Likely cause: forgetting in the staircase’s sharp-only half (inferred)</p></div>
+</div>
+<aside>We call the hybrid-image measure low-frequency preference, as the advisor suggested. It tracks how much blur the network saw, whenever it saw it: the three same-exposure schedules have the same preference. Robustness does not track the amount; it depends on timing. Our explanation is forgetting: the staircase spends its last half on sharp images and loses invariance it had built. Jang and Tong report the same for objects. We have not measured it directly yet.</aside>
+</section>
