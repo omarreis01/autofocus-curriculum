@@ -7,3 +7,4 @@ results/
 checkpoints/
 *.pt
 .pytest_cache/
+docs/report/final/viewer/

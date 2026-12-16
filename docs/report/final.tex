@@ -197,7 +197,7 @@ and the selected arm is updated with importance weighting, $w_{a_t} \leftarrow w
 \begin{center}
 \footnotesize
 \renewcommand{\arraystretch}{1.1}
-\begin{tabular}{|l|P{5.6cm}|P{4.4cm}|} \hline
+\begin{tabular}{|l|P{5.0cm}|P{4.0cm}|} \hline
 \textbf{Condition} & \textbf{Schedule} & \textbf{Question} \\ \hline
 \cond{sharp}$^{\ast}$ & Always arm 0. & Reference without degradation. \\
 \cond{random}$^{\ast}$ & Uniform random arm per batch. & Exposure without order. \\
@@ -276,7 +276,7 @@ The framework has no database; its information lives in files with a fixed layou
 \renewcommand{\arraystretch}{1.05}
 \begin{tabular}{|P{4.9cm}|P{9.3cm}|} \hline
 \textbf{File} & \textbf{Content} \\ \hline
-\texttt{configs/<budget>/<cond>\_s<seed>.json} & One run: condition, seed, epochs, normalisation, teacher signal, and for \cond{shuffled} the path of the replayed arm log. \\ \hline
+\texttt{configs/<budget>/}\newline\texttt{<cond>\_s<seed>.json} & One run: condition, seed, epochs, normalisation, teacher signal, and for \cond{shuffled} the path of the replayed arm log. \\ \hline
 \multicolumn{2}{|l|}{\textit{Per run, \texttt{results/<budget>/<cond>/<seed>/}}} \\ \hline
 \texttt{last.pt}, \texttt{ckpt\_ep*.pt} & Checkpoint (model, optimiser, schedule state); snapshots for the diagnostics. \\
 \texttt{metrics.jsonl}, \texttt{arms.npy}, \texttt{teacher.npz} & Per-epoch loss and accuracy; arm per step; teacher rewards and policies. \\
@@ -313,7 +313,7 @@ Figure~\ref{fig:flow} shows one training step. Fixed schedules ignore the update
 
 \section{System Design}
 
-The modules in \texttt{src/} share one interface for schedules (\texttt{next\_arm}, \texttt{update}, \texttt{state\_dict}, \texttt{save}); schedules declare which measurements they need (loss after the step, a fresh batch, a sharp batch, per-image losses), so the training loop has no condition-specific branches. \texttt{train.py} builds the model and calls the schedule and the degradation; \texttt{eval.py} and \texttt{probe.py} evaluate checkpoints; \texttt{diagnose\_rewards.py} and \texttt{bn\_contrast.py} implement the diagnostics; \texttt{collect.py}, \texttt{digest.py} and \texttt{export\_outputs.py} aggregate. The launchers \texttt{colab/run\_final\_suite.sh}, \texttt{colab/run\_pod.py} and \texttt{colab/run\_checks.sh} schedule jobs on one or more GPUs; \texttt{run\_pod.py} assigns each job to a free GPU slot and starts each shuffled run only after the teacher run whose arm log it replays.
+{\sloppy The modules in \texttt{src/} share one interface for schedules (\texttt{next\_arm}, \texttt{update}, \texttt{state\_dict}, \texttt{save}); schedules declare which measurements they need (loss after the step, a fresh batch, a sharp batch, per-image losses), so the training loop has no condition-specific branches. \texttt{train.py} builds the model and calls the schedule and the degradation; \texttt{eval.py} and \texttt{probe.py} evaluate checkpoints; \texttt{diagnose\_rewards.py} and \texttt{bn\_contrast.py} implement the diagnostics; \texttt{collect.py}, \texttt{digest.py} and \texttt{export\_outputs.py} aggregate. The launchers \texttt{colab/run\_final\_suite.sh}, \texttt{colab/run\_pod.py} and \texttt{colab/run\_checks.sh} schedule jobs on one or more GPUs; \texttt{run\_pod.py} assigns each job to a free GPU slot and starts each shuffled run only after the teacher run whose arm log it replays.\par}
 
 \section{User Interface Design}
 
@@ -548,7 +548,7 @@ All values are percentages: mean with the half-width of the 95\% $t$-interval. N
 \caption{Attack sweep on 1\,000 test images, mean of seeds 0--1.}
 \label{tab:attacks}
 \begin{center}
-\footnotesize
+\scriptsize
 \setlength{\tabcolsep}{2.5pt}
 \input{final/tables/tab_attacks.tex}
 \end{center}
