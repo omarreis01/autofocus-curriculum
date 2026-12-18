@@ -4,17 +4,17 @@
 <div class="row" style="margin-top:8px;gap:64px">
 <div class="col list rise" style="--i:1;gap:20px">
 <h3>Limits</h3>
-<p>One dataset at 32 pixels, one architecture, five seeds</p>
-<p>Forgetting is inferred, not measured</p>
-<p>Reward diagnostics on one seed of four runs</p>
-<p>Low-frequency preference is not a shape-bias test</p>
+<p>One 32×32 dataset (σ = 3 removes most structure), one net, 5 seeds</p>
+<p>Cosine LR saturates the 1,000-step reward scaler and starves reverse’s σ = 3 stage (0.4% of LR)</p>
+<p>Plain-SGD counterfactuals (no momentum); training-set TPG; unequal ALP-GMM Voronoi cells</p>
+<p>Forgetting is inferred, not measured; LF preference is not cue-conflict shape bias</p>
 </div>
 <div class="col list rise" style="--i:2;gap:20px">
 <h3>Next</h3>
-<p>Measure corruption accuracy during the staircase run</p>
-<p>A staircase whose last phase stays mixed</p>
-<p>The key comparisons on Tiny-ImageNet</p>
-<p>A loss-scale-free, transfer-based reward</p>
+<p>Measure corruption accuracy along the staircase; test a blurry-to-mixed tail</p>
+<p>Higher-resolution datasets (Tiny-ImageNet / faces) with milder blur</p>
+<p>Constant or LR-normalised non-negative rewards + held-out validation TPG on 1D blur</p>
+<p>Compute-weighted (per-FLOP) or complexity-driven rewards</p>
 </div>
 </div>
 <aside>The biggest open question is whether the staircase loses robustness by forgetting. Measuring corruption accuracy at checkpoints during the staircase run would test it directly. Larger images would show whether the ordering effect holds when blur removes less of the image.</aside>

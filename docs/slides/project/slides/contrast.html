@@ -5,7 +5,7 @@
 <div class="take">
 <div><p class="num-sm">73.7 → 92.3</p><p>sharp vs per-image contrast</p></div>
 <div><p class="num-sm">73.5 → 88.6</p><p>sharp, test-set BN statistics</p></div>
-<div><p class="num-sm">0.99</p><p>feature size kept at contrast 0.2</p></div>
+<div><p class="num-sm">88.6 → 92.1</p><p>per-batch contrast gain under test-set BN</p></div>
 </div>
-<aside>The advisor’s fourth point. With one contrast level per batch, BatchNorm’s batch statistics cancel the change, so the network barely sees it: the first-layer features keep 99% of their size at contrast 0.2. Re-scoring each model with the test set’s own statistics lifts even sharp-only training by 15 points: the contrast corruption is mostly a global shift that normalisation removes. Contrast varied inside a batch is learned for real: 92 under either evaluation.</aside>
+<aside>The advisor’s fourth point. With one contrast level per batch, BatchNorm’s batch statistics remove the global amplitude drop (restoring overall feature norm to ~0.99, as they do for blur too), though per-image channel means leave a relative L2 shift of 0.38. Per-batch contrast therefore yields only a modest 2.4-point gain under clean-recalibrated BN (and 3.5 points under test-set BN, 88.6 to 92.1, or +2.2 with GroupNorm). Re-scoring with each test set’s own BN statistics lifts even sharp-only training by 15 points (73.5 to 88.6). Varying contrast inside a batch keeps amplitude variation visible in training (norm ratio 0.924) and trains amplitude-invariant weights directly (92 under any evaluation), at the cost of higher adversarial sensitivity (PGD drops).</aside>
 </section>

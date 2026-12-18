@@ -6,9 +6,10 @@
 <div class="side" style="width:420px">
 <p class="num-sm">82%</p>
 <p>of the raw-gain teacher’s batches use the most degraded arm in the second fifth of training</p>
+<p>Relative gain concentrates on arm 11 (σ 1.5, c 0.2: 57% in fifth 4, entropy 0.51), not uniform</p>
 <p>Transfer progress goes the other way: σ 0.82 → 2.43</p>
 <p class="small">Dashed: staircase. Dotted: uniform choice. 5 seeds, 100 epochs.</p>
 </div>
 </div>
-<aside>If H1 held, a teacher’s curve would look like the dashed staircase: high blur early, low blur late. None does. Raw prediction gain jumps to the most degraded arm and stays there. Relative gain stays close to uniform. Transfer progress, measured on sharp images, does the opposite of infancy: sharp early, blurred late. The per-image relative teacher ends up on sharp images. Under these conditions we did not observe the developmental sequence.</aside>
+<aside>If H1 held, a teacher’s curve would look like the dashed staircase: high blur early, low blur late. None does. Raw prediction gain jumps to the most degraded arm and stays there (its late fifth-5 dip comes from cosine LR decay saturating the 1,000-step reward scaler to r = −1). Relative gain avoids σ = 3, but does not stay uniform: it collapses onto arm 11 (σ 1.5, c 0.2) with 57% share in fifth 4 and normalised entropy 0.51, which only looks flat in a mean-σ plot. Transfer progress does the opposite of infancy: sharp early, blurred late. ALP-GMM starts above 1.31 partly because unequal Voronoi cells in linear [0,1]² give uniform sampling mean σ 1.50. The per-image relative teacher converges to sharp images. Under these conditions we did not observe the developmental sequence.</aside>
 </section>

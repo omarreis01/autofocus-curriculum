@@ -1,71 +1,77 @@
 # autofocus-curriculum
 
-A newborn sees the world blurry and with low contrast. Studies that train CNNs on a hand-made blurry-to-sharp schedule report more robustness. This project asks: **if the network chooses the blur and contrast of its own training images, based only on how fast it learns, does it start blurry like an infant? And does that make it more robust?**
+A newborn sees the world blurry and at low contrast. Studies that train CNNs on a hand-made blurry-to-sharp schedule report more robustness. This project asks: **if the network chooses the blur and contrast of its own training images, based only on how fast it learns, does it start blurry like an infant? And does that make it more robust?**
 
-Senior project (CMPE 492), Boğaziçi University, Department of Computer Engineering, 2026–27.
-Ömer Faruk Çelik, Mustafa Taha Söylemez. Advisor: Prof. Şuayb S. Arslan.
+Senior project (CMPE 492), Boğaziçi University, Department of Computer Engineering, 2026–27.  
+Ömer Faruk Çelik, Mustafa Taha Söylemez. Advisor: Suayb S. Arslan.
 
-## Status (November 2026)
+## Status (December 2026 — Final)
 
-- Midterm report submitted: [`docs/report/main-compact.pdf`](docs/report/main-compact.pdf) (28 pages). Long version: [`docs/report/main.pdf`](docs/report/main.pdf).
-- Done: 7 main conditions × 3 seeds at 30 and 100 epochs; 13 extended conditions × 3 seeds at 30 epochs; shape-bias and PGD probes on all checkpoints.
-- Next: see [Next steps](#next-steps).
+- **Final report:** [`docs/report/final.pdf`](docs/report/final.pdf) (source: [`docs/report/final.tex`](docs/report/final.tex)).
+- **Interactive write-up:** [`docs/reports/final-results.html`](docs/reports/final-results.html) · **Presentation slides:** [`docs/slides/project/`](docs/slides/project/deck.json).
+- **Exported data:** [`outputs/final/`](outputs/final/MANIFEST.json) — 15 conditions × 5 seeds at 100 epochs, 26 conditions at 30 epochs (5 seeds for 23 conditions, 3 midterm seeds for 3 sensitivity runs), counterfactual 16-arm reward diagnostics, BatchNorm statistics & first-layer feature checks (43 checkpoints), and matched-$\epsilon$ attack sweeps (30 checkpoints), all checksummed in `MANIFEST.json`.
+- **Midterm report (archived):** [`docs/report/main-compact.pdf`](docs/report/main-compact.pdf).
 
 ## Set-up
 
-- CIFAR-10, ResNet-18 (CIFAR form), SGD, 30 or 100 epochs, seeds 0–2.
-- 16 arms: 4 blur levels (σ ∈ {0, 0.75, 1.5, 3} px) × 4 contrast levels (c ∈ {1, 0.6, 0.35, 0.2}). Each batch gets one arm.
-- Teacher: Exp3.S bandit (Graves et al. 2017). The reward is learning progress on training data only. Robustness and shape bias never enter the reward; we measure them after training.
-- Controls: `sharp`, uniform `random`, hand-made `staircase` (blurry → sharp), `reverse` (sharp → blurry), and `shuffled` (the teacher's arms in random order).
-- Measures: clean accuracy, CIFAR-10-C (seen = blur and contrast corruptions, unseen = the other 13), a frequency-based shape-bias proxy, PGD-10.
+- CIFAR-10, ResNet-18 (CIFAR stem, BatchNorm + GroupNorm ablations), SGD with Nesterov momentum 0.9, warmup-cosine LR, 30 or 100 epochs, 5 seeds (0–4).
+- 16 arms: 4 blur levels ($\sigma \in \{0, 0.75, 1.5, 3\}$ px) × 4 contrast levels ($c \in \{1, 0.6, 0.35, 0.2\}$). One arm per batch by default, plus per-image mixing variants.
+- Teachers: Exp3.S bandit (Graves et al., 2017) with raw (PG), fresh-batch (SPG), relative (RPG), and sharp-transfer (TPG) learning progress rewards, per-image Exp3.S (`teacher_pg_image`, `teacher_rpg_image`), and quantized ALP-GMM (Portelas et al., 2019). Robustness never enters the reward.
+- Controls: `sharp`, uniform `random`, hand-made `staircase` (blurry → sharp over first 50%, sharp for final 62.5%), `shuffled_staircase` (identical arm counts in random order), `reverse` (sharp → blurry), `shuffled` (`teacher_pg`'s arm log permuted), and single-axis / GroupNorm ablations.
+- Measures: clean accuracy, CIFAR-10-C (`C-seen` = 5 blurs + contrast, `C-unseen` = other 13), hybrid-image **low-frequency preference** ($\sigma = 2$), high-pass accuracy ($\sigma = 1$), and matched-budget $L_\infty$ attacks (FGSM, PGD-10, PGD-50×2, random search, transfer PGD-10).
 
-## Main findings
+## Main findings (100 epochs, 5 seeds)
 
-1. **No teacher started blurry.** Seven teacher variants all start near uniform. With raw prediction gain the teacher moves to the most degraded arm (σ 3, c 0.2), where the loss drops most. Relative progress and ALP-GMM stay near uniform.
-2. **Robustness follows exposure to blur, not order.** At 100 epochs, `random` is the best of the seven main conditions on CIFAR-10-C. The teacher's order adds no measurable robustness over the same arms shuffled (gaps below 1 point).
-3. **Direction still matters.** `reverse` is the worst order (C-unseen 71.9, PGD 18.6).
-4. **Blur gives the robustness, contrast does not** under batch-level training with BatchNorm. Contrast is learned only with per-image mixing or GroupNorm.
+1. **No teacher produced the developmental sequence under these conditions.** Raw and fresh-batch prediction gain concentrate on the most degraded arm ($\sigma=3, c=0.2$; 82% share in fifth 2 for `teacher_pg`). Relative gain (`teacher_rpg`) avoids $\sigma=3$ but concentrates on moderate-blur, low-contrast arms (`arm 11`: $\sigma=1.5, c=0.2$, 57% share in fifth 4, normalized entropy 0.51). Transfer progress (`teacher_tpg`) moves sharp → blurry as sharp training loss saturates.
+2. **Why:** Counterfactual 1-step per-arm probes at frozen checkpoints show raw PG tracks each arm's remaining loss almost monotonically (Spearman $\rho = 0.84\text{--}1.00$ across epochs 0–75), while BatchNorm backward scaling through the bias-free stem conv amplifies low-contrast stem gradients ($\sim 1/c$), driving `teacher_rpg` onto `arm 11`.
+3. **At equal step-count exposure, blurry-to-sharp loses to shuffling.** `staircase` trails `shuffled_staircase` by **−4.7 ± 0.7** points on `C-unseen` and **−5.4 ± 0.9** on `C-seen` at equal clean accuracy (93.3 vs 93.4; same gap at 30 epochs: −2.4 ± 0.6). At 30 epochs `staircase` shows higher low-frequency preference (`+5.7 ± 0.9`), which fades by 100 epochs (12.0 vs 11.9) over its final 62.5-epoch sharp-only phase.
+4. **Constant mixing sits on the clean-vs-robustness frontier.** `shuffled_staircase` (93.4 / 83.4), `random_blur` (92.7 / 83.9), and `random` (92.0 / 84.6) trade clean accuracy for unseen robustness roughly 1:1 without any teacher; unseen gains come primarily from high-frequency corruptions (noise, pixelate, frost).
+5. **Contrast & BatchNorm:** With one contrast level per batch, contrast training adds only a modest 2–3.5 points under clean/test BN or GroupNorm, while test-time BN adaptation lifts even sharp-only training from 73.5 to 88.6. Varying contrast *per image* trains amplitude-invariant weights directly (~92 under any BN evaluation), at the cost of higher adversarial sensitivity (PGD-10 drops from 57.5 to 34.4).
+6. **No sign of gradient masking:** Matched-budget attacks satisfy `PGD-50×2 ≤ PGD-10 ≤ FGSM ≤ random` everywhere, reach 0–0.2% by 8/255, show weaker transfer attacks, and keep stable rankings for $\epsilon \le 4/255$ (Kendall $\tau = 0.89\text{--}1.00$).
 
-![Clean vs CIFAR-10-C accuracy at 100 epochs](docs/figures/main_100ep.png)
+![Clean vs unseen-corruption accuracy at 100 epochs](docs/report/final/png/fig_landscape.png)
 
-100 epochs, mean of 3 seeds, accuracy in %. Standard deviations are in the report appendix.
+100 epochs, mean ± 95% $t$-interval of 5 seeds, accuracy in % (from [`outputs/final/tables/conditions.csv`](outputs/final/tables/conditions.csv)):
 
-| Condition | Clean | C-seen | C-unseen | Shape bias | PGD-10 |
-|---|---:|---:|---:|---:|---:|
-| `sharp` | **94.8** | 73.5 | 75.0 | 4.7 | 44.9 |
-| `staircase` | 93.1 | 77.0 | 78.8 | 12.2 | **57.8** |
-| `reverse` | 86.0 | 80.9 | 71.9 | 10.9 | 18.6 |
-| `random` | 92.2 | **85.3** | **84.4** | 23.5 | 56.6 |
-| `shuffled` | 85.4 | 80.9 | 79.5 | **68.7** | 49.3 |
-| `teacher_pg` | 86.2 | 81.5 | 79.7 | 66.6 | 48.5 |
-| `teacher_spg` | 87.1 | 82.5 | 80.7 | 61.2 | 46.9 |
+| Condition | Clean | C-seen | C-unseen | Noise | C-contr. | LF pref. | HP $\sigma$1 | PGD-10 (1/255) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `sharp` | **94.9 ± 0.3** | 73.2 ± 0.6 | 74.7 ± 0.4 | 53.8 ± 1.4 | 76.4 ± 0.7 | 4.6 ± 0.2 | 84.5 ± 0.9 | 44.3 ± 1.1 |
+| `staircase` | 93.3 ± 0.3 | 76.6 ± 0.7 | 78.7 ± 0.6 | 64.0 ± 1.7 | 71.6 ± 0.8 | 12.0 ± 1.2 | 74.6 ± 0.6 | 56.5 ± 1.7 |
+| `shuffled_staircase` | 93.4 ± 0.1 | 82.0 ± 0.7 | 83.4 ± 0.4 | 73.4 ± 1.4 | 73.2 ± 1.3 | 11.9 ± 0.8 | 76.2 ± 1.0 | **59.8 ± 1.4** |
+| `reverse` | 86.1 ± 0.5 | 81.2 ± 0.7 | 71.5 ± 0.8 | 50.5 ± 2.1 | 75.0 ± 1.7 | 11.2 ± 0.6 | 75.0 ± 1.1 | 18.1 ± 0.7 |
+| `random` | 92.0 ± 0.3 | 85.0 ± 0.5 | **84.6 ± 0.1** | 77.5 ± 0.3 | 72.3 ± 1.1 | 23.7 ± 1.0 | 66.4 ± 1.4 | 57.5 ± 1.5 |
+| `random_blur` | 92.7 ± 0.1 | 85.1 ± 0.4 | 83.9 ± 0.4 | 75.3 ± 1.4 | 69.8 ± 1.0 | 27.7 ± 1.3 | 67.4 ± 1.3 | 58.0 ± 0.4 |
+| `random_image` | 91.3 ± 0.2 | **89.5 ± 0.1** | 83.5 ± 0.2 | 75.0 ± 0.9 | 91.0 ± 0.1 | 30.4 ± 1.1 | 84.5 ± 0.6 | 34.4 ± 1.0 |
+| `teacher_pg` | 86.1 ± 0.3 | 81.6 ± 0.4 | 79.9 ± 0.3 | 76.5 ± 0.7 | 63.8 ± 0.7 | 67.1 ± 1.3 | 27.8 ± 1.7 | 46.6 ± 1.2 |
+| `shuffled` | 85.6 ± 0.4 | 81.0 ± 0.4 | 79.5 ± 0.1 | 76.6 ± 0.5 | 63.0 ± 0.9 | **68.8 ± 1.2** | 26.8 ± 1.9 | 48.3 ± 1.1 |
+| `teacher_spg` | 87.1 ± 0.3 | 82.2 ± 0.2 | 80.6 ± 0.3 | 76.6 ± 0.6 | 64.6 ± 0.6 | 60.9 ± 1.4 | 35.1 ± 2.5 | 48.8 ± 1.2 |
+| `teacher_rpg` | 92.1 ± 0.3 | 85.8 ± 0.1 | 83.9 ± 0.1 | 74.7 ± 0.5 | 72.4 ± 0.7 | 14.8 ± 1.0 | 69.9 ± 2.4 | 50.5 ± 0.4 |
+| `teacher_tpg` | 91.6 ± 0.3 | 85.7 ± 0.1 | 83.9 ± 0.3 | 75.8 ± 1.0 | 72.1 ± 0.4 | 21.7 ± 2.1 | 65.1 ± 3.5 | 49.6 ± 0.5 |
+| `teacher_alp` | 90.3 ± 0.2 | 84.5 ± 0.3 | 83.4 ± 0.4 | **77.6 ± 1.2** | 69.3 ± 0.8 | 41.6 ± 0.9 | 52.5 ± 3.1 | 54.0 ± 2.3 |
+| `teacher_pg_image` | 83.9 ± 0.3 | 82.3 ± 0.3 | 76.8 ± 0.2 | 71.7 ± 0.7 | 80.7 ± 0.9 | 63.7 ± 0.9 | 51.0 ± 4.7 | 21.6 ± 1.4 |
+| `teacher_rpg_image` | 94.3 ± 0.1 | 87.3 ± 0.3 | 77.7 ± 0.6 | 57.4 ± 2.2 | **92.9 ± 0.1** | 7.4 ± 0.1 | **86.2 ± 0.3** | 35.1 ± 1.1 |
 
-Mean blur and contrast that each condition trained on, per epoch. The staircase starts blurry by design. No teacher does.
+Mean blur $\sigma$ chosen per epoch across all seven teachers (dashed: staircase; dotted: uniform 1.31 px):
 
-![Mean blur and contrast per epoch](docs/figures/curves_compact.png)
-
-## Next steps
-
-- Run `random_image`, `random_blur`, `teacher_rpg` and `teacher_alp` at 100 epochs.
-- A per-image teacher (a distribution over arms for each batch).
-- A transfer-progress reward: the loss drop on a clean validation batch.
-- A per-arm reward analysis, to test why raw prediction gain goes to the hardest arm.
+![Mean blur per epoch across teachers](docs/report/final/png/fig_teacher_traj.png)
 
 ## Code
 
 | Path | Contents |
 |---|---|
 | `src/degrade.py` | Blur and contrast on the GPU |
-| `src/teacher.py`, `src/teacher_alp.py` | Exp3.S (PG, SPG, RPG) and ALP-GMM teachers |
-| `src/schedule.py` | Fixed schedules: sharp, random, staircase, reverse, shuffled |
-| `src/train.py`, `src/eval.py` | Training and CIFAR-10-C evaluation (with BatchNorm recalibration) |
-| `src/probe.py` | Shape-bias proxy, high-pass accuracy, PGD |
-| `src/collect.py`, `src/digest.py` | Result tables |
-| `configs/short`, `configs/full` | One config per condition and seed (30 / 100 epochs) |
-| `colab/` | Colab launcher and batch scripts |
-| `docs/experiments.md` | Experiment log |
+| `src/teacher.py`, `src/teacher_alp.py` | Exp3.S (PG, SPG, RPG, TPG, per-image) and ALP-GMM teachers |
+| `src/schedule.py` | Fixed schedules: sharp, random, staircase, shuffled_staircase, reverse, shuffled |
+| `src/train.py`, `src/eval.py` | Training and CIFAR-10-C evaluation (clean/none/test BN modes) |
+| `src/probe.py` | Low-frequency preference, high/low-pass filters, matched-$\epsilon$ attacks & sweep |
+| `src/diagnose_rewards.py`, `src/bn_contrast.py` | Counterfactual 16-arm reward probes & first-BN contrast diagnostics |
+| `src/collect.py`, `src/digest.py`, `src/export_outputs.py` | Result aggregation & self-describing `outputs/final/` export |
+| `configs/short`, `configs/full` | One JSON config per condition and seed (30 / 100 epochs) |
+| `colab/` | Multi-GPU pod & evaluation-check launchers (`run_pod.py`, `run_checks.sh`) |
+| `docs/report/final/make_figures.py` | Rebuilds all report/slide figures and LaTeX tables from `outputs/final/` |
+| `docs/experiments.md` | Full experiment log |
 
-Run on Colab: [`colab/README.md`](colab/README.md). Local tests (CPU):
+Run local tests (CPU, 75 cases):
 
 ```bash
 python -m pytest -q tests

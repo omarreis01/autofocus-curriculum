@@ -4,8 +4,8 @@
 <img src="/_blob/0fa5e24a7596ced85edf88f6000362bc" alt="Mean blur over training against low-frequency preference and against unseen-corruption accuracy, for the 15 conditions" style="width:1244px;height:560px;object-fit:contain;align-self:center">
 <div class="take">
 <div><p class="num-sm">r = 0.97</p><p>mean blur vs low-frequency preference</p></div>
-<div><p class="num-sm">r = 0.23</p><p>mean blur vs unseen corruptions</p></div>
-<div><p>Likely cause: forgetting in the staircase’s sharp-only half (inferred)</p></div>
+<div><p class="num-sm">non-monotonic</p><p>unseen corruptions peak near σ ≈ 1.3; timing splits equal-blur runs</p></div>
+<div><p>30 ep: staircase beats shuffled on LF pref (+5.7 ± 0.9), then fades over its last 62.5% sharp tail</p></div>
 </div>
-<aside>We call the hybrid-image measure low-frequency preference, as the advisor suggested. It tracks how much blur the network saw, whenever it saw it: the three same-exposure schedules have the same preference. Robustness does not track the amount; it depends on timing. Our explanation is forgetting: the staircase spends its last half on sharp images and loses invariance it had built. Jang and Tong report the same for objects. We have not measured it directly yet.</aside>
+<aside>We call the hybrid-image measure low-frequency preference, as the advisor suggested. At 100 epochs it tracks mean blur almost linearly (r = 0.97), and the three equal-exposure schedules match (12.0, 11.9, 11.2). Earlier, at 30 epochs, blurry-first actually raises low-frequency preference by 5.7 points over shuffled (19.2 vs 13.4) before eroding over the long 62.5-epoch sharp-only tail. Unseen-corruption robustness is non-monotonic in mean blur (peaking near σ ≈ 1.3) and splits by 4.7 points at equal exposure. Our inferred explanation is forgetting during the staircase’s final 62.5% sharp-only phase, consistent with Jang and Tong for objects.</aside>
 </section>

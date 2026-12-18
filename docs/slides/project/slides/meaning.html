@@ -4,7 +4,7 @@
 <div class="row" style="margin-top:8px">
 <div class="card rise" style="--i:1"><p class="tag">INFANT-VISION ANALOGY</p><h3>Blur helps, but its presence matters more than its order</h3><p>Claims for a developmental order need exposure-matched controls. Real vision never has a sharp-only phase: the periphery stays blurred (a hypothesis, not tested).</p></div>
 <div class="card rise" style="--i:2"><p class="tag">SELF-PACED CURRICULA</p><h3>The order comes from the reward’s definition</h3><p>Absolute loss drops chase the hardest task. A one-step counterfactual per arm exposes this cheaply.</p></div>
-<div class="card rise" style="--i:3"><p class="tag">ROBUSTNESS PRACTICE</p><h3>Mix degradations throughout</h3><p>Uniform random choice is as good as any teacher. With BatchNorm, vary contrast per image.</p></div>
+<div class="card rise" style="--i:3"><p class="tag">ROBUSTNESS PRACTICE</p><h3>Mix degradations throughout</h3><p>Uniform random choice sits on the top frontier. With BatchNorm, vary contrast per image if test-time BN adaptation is unavailable (trading off PGD).</p></div>
 </div>
 <aside>Three audiences. For the infant analogy: our results weaken the network argument for a developmental order, not the biology, and we say so. For curriculum learning: a teacher that seems to discover a curriculum may only be tracking the scale of its reward. For practice: keep degradations in the training mix all the time, and mind BatchNorm.</aside>
 </section>

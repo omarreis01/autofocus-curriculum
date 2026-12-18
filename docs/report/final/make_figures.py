@@ -97,6 +97,12 @@ class Data:
                 col: np.array([[float(d[(s, e)][col]) for e in epochs] for s in seeds])
                 for col in ("mean_sigma", "share_arm15_sigma3_c0.2")}
 
+        arm_cnt = defaultdict(lambda: np.zeros((5, 5, 16)))  # (budget, cond) -> [seed, fifth, arm]
+        for r in read("arm_counts.csv"):
+            if r["budget"] == "full":
+                arm_cnt[(r["budget"], r["condition"])][int(r["seed"]), (int(r["epoch"]) - 1) // 20, int(r["arm"])] += int(r["count"])
+        self.arm_counts_fifth = arm_cnt
+
         diag = defaultdict(lambda: defaultdict(lambda: np.full(16, np.nan)))  # (cond, epoch) -> measure -> [16]
         self.diag_lr = {}
         for r in read("reward_diag.csv"):
@@ -305,7 +311,7 @@ def fig_reward_diag(D):
     a.annotate("arm 0 (sharp)", (d["loss_before"][0], d["pg"][0]), xytext=(0.86, 0.103), ha="left", va="center",
                arrowprops=dict(arrowstyle="-", lw=0.5, color=GRAY, shrinkA=1, shrinkB=3))
     a.set_xlabel("loss before the step")
-    a.set_ylabel("progress gain pg (loss drop)")
+    a.set_ylabel("prediction gain PG (loss drop)")
     sig_h = [Line2D([], [], ls="", marker="s", ms=6, mfc=colr, mec="#333333", mew=0.6) for colr in SIGMA_RAMP]
     con_h = [Line2D([], [], ls="", marker=m, ms=5, mfc="white", mec="#333333", mew=0.8) for m in CONTRAST_MARKER]
     a.legend(sig_h + con_h, [f"σ {s:g}" for s in SIGMAS] + [f"c {c:g}" for c in CONTRASTS], ncol=2,
@@ -332,7 +338,7 @@ def fig_reward_diag(D):
     b.set_ylim(-0.3, 1.08)
     b.spines["bottom"].set_bounds(0, x[-1])
     b.set_xlabel("checkpoint epoch (evenly spaced)")
-    b.set_ylabel("Spearman ρ(pg, loss before)\nacross the 16 arms")
+    b.set_ylabel("Spearman ρ(PG, loss before)\nacross the 16 arms")
     panel_letter(b, "b")
     save(fig, "fig_reward_diag.pdf")
 
@@ -513,7 +519,8 @@ def fig_lfpref(D):
         label_points(ax, {c: (xs[c], ys[c]) for c in FULL15}, LFPREF_LABELS[metric], LFPREF_TEXTS[metric])
         r = pearsonr([xs[c] for c in FULL15], [ys[c] for c in FULL15]).statistic
         corner = (0.03, 0.96, "left", "top") if metric == "lf_pref_2" else (0.97, 0.04, "right", "bottom")
-        ax.text(corner[0], corner[1], f"Pearson r = {r:.2f}", transform=ax.transAxes, ha=corner[2], va=corner[3],
+        note = f"Pearson r = {r:.2f}" if metric == "lf_pref_2" else "non-monotonic\n(peak near σ ≈ 1.3)"
+        ax.text(corner[0], corner[1], note, transform=ax.transAxes, ha=corner[2], va=corner[3],
                 color=GRAY)
         ax.set_xlabel("mean blur σ over training (px)")
         ax.set_ylabel(ylab)
@@ -672,11 +679,22 @@ def tab_exposure(D):
         assert e["mean_sigma"].shape[1] == 100
         sig = e["mean_sigma"].mean(axis=0).reshape(5, 20).mean(axis=1)
         share = e["share_arm15_sigma3_c0.2"].mean(axis=0).reshape(5, 20).mean(axis=1)
-        body.append(row([tt(c)] + [f"{v:.2f}" for v in sig] + [f"{v:.2f}" for v in share]))
+        arr = D.arm_counts_fifth[("full", c)]
+        h_fifths = []
+        for fi in range(5):
+            ents = []
+            for s in range(arr.shape[0]):
+                p = arr[s, fi] / max(1.0, arr[s, fi].sum())
+                ents.append(-float(np.sum(p[p > 0] * np.log(p[p > 0])) / np.log(16)))
+            h_fifths.append(float(np.mean(ents)))
+        p4 = (arr[:, 3] / np.maximum(1.0, arr[:, 3].sum(axis=1, keepdims=True))).mean(axis=0)
+        top4 = int(np.argmax(p4))
+        body.append(row([tt(c)] + [f"{v:.2f}" for v in sig] + [f"{v:.2f}" for v in share]
+                        + [f"{min(h_fifths):.2f}", f"{top4} ({round(100 * p4[top4])}\\%)"]))
     head = [row(["", "\\multicolumn{5}{c}{mean $\\sigma$ (px) per fifth}",
-                 "\\multicolumn{5}{c}{share of arm 15 per fifth}"]),
-            row(["Condition"] + [str(i) for i in range(1, 6)] * 2)]
-    write_table("tab_exposure.tex", "l" + "c" * 10, head, body)
+                 "\\multicolumn{5}{c}{share of arm 15 per fifth}", "$H_{\\min}$", "Top (f4)"]),
+            row(["Condition"] + [str(i) for i in range(1, 6)] * 2 + ["", ""])]
+    write_table("tab_exposure.tex", "l" + "c" * 12, head, body)
 
 
 def tab_diag(D):

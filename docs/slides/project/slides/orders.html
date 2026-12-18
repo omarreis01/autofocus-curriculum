@@ -7,5 +7,5 @@
 <div><p class="num-sm">−0.1 ± 0.3</p><p>clean accuracy: no difference</p></div>
 <div><p class="num-sm">−2.4 ± 0.6</p><p>the same gap at 30 epochs</p></div>
 </div>
-<aside>The cleanest test in the project. The staircase and its shuffled twin see exactly the same images. Clean accuracy is identical, but the blurry-first order is 4.7 points less robust on unseen corruptions and 5.4 on seen ones, and the same gap appears at 30 epochs. Sharp-to-blurry is the least robust of the three: 71.5 on unseen corruptions and 18.1 under PGD. So order does matter at equal exposure, but the infant-like order is not the best one.</aside>
+<aside>The cleanest test in the project. The staircase and its shuffled twin see identical arm step counts. Clean accuracy is identical, but the blurry-first order is 4.7 points less robust on unseen corruptions and 5.4 on seen ones (even though cosine LR gives staircase more LR-weighted blur, 0.85 vs 0.64), and the same gap appears at 30 epochs. Sharp-to-blurry is the least robust of the three (71.5 unseen, 18.1 PGD), though cosine decay also leaves only 0.4% of its LR budget for its final σ = 3 stage. So order does matter at equal step-count exposure, and the infant-like order is not the best one.</aside>
 </section>

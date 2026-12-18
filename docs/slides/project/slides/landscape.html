@@ -5,10 +5,10 @@
 <img src="/_blob/3d026f77ed71e0fbcaf25a760c7f6520" alt="Clean accuracy against unseen-corruption accuracy for all 15 conditions at 100 epochs" style="width:1163px;height:620px;object-fit:contain">
 <div class="side" style="width:450px">
 <p class="num-sm">84.6</p>
-<p>unseen-corruption accuracy of a uniform random arm per batch, the best of 15</p>
+<p>unseen-corruption accuracy of a uniform random arm per batch; sits on the clean-vs-unseen frontier with shuffled staircase (93.4 / 83.4) and random blur (92.7 / 83.9)</p>
 <p>The top group (83.4–84.6) keeps degraded images in every phase of training.</p>
 <p class="small">Raw-gain teachers and their shuffled logs lose 5–8 points of clean accuracy.</p>
 </div>
 </div>
-<aside>Every condition on one plot. The top group is random, random blur, the relative and transfer-progress teachers, per-image random, the shuffled staircase and ALP-GMM. What they share is moderate amounts of degraded images throughout training. The simplest schedule, a uniform random arm per batch, is as good as any teacher.</aside>
+<aside>Every condition on one plot. The top frontier trades clean accuracy for unseen robustness roughly one-for-one: shuffled staircase (93.4 clean, 83.4 unseen), random blur (92.7, 83.9) and random (92.0, 84.6). Unseen gains come mostly from high-frequency corruptions (noise, pixelate, frost), while sharp stays slightly ahead on fog, brightness and saturate. What the top group shares is moderate amounts of degraded images throughout training. The simplest schedule, a uniform random arm per batch, sits on the frontier without a teacher.</aside>
 </section>
