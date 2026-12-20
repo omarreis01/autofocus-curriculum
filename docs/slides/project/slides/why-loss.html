@@ -4,7 +4,7 @@
 <img src="/_blob/65439fe315e70e682e555106471ce6c7" alt="Panel a: raw gain against loss for the 16 arms at one checkpoint; panel b: rank correlation of gain with loss per checkpoint for four runs" style="width:1318px;height:560px;object-fit:contain;align-self:center">
 <div class="take">
 <div><p class="num-sm">28 of 32</p><p>checkpoints (epochs 0–75) where the most degraded arm gives the largest raw gain</p></div>
-<div><p class="num-sm">0.84–1.00</p><p>rank correlation between an arm’s raw gain and its loss; one step per arm, same images</p></div>
+<div><p class="num-sm">0.97–1.00</p><p>rank correlation between PG and first-order Taylor η‖∇L‖² across 32 checkpoints (0.84–1.00 with loss)</p></div>
 </div>
 <aside>This answers the advisor’s second point directly. We froze checkpoints and, from each one, took one plain SGD step (without momentum) on each of the 16 arms with the same images, then measured the loss drop. Raw gain is almost exactly the arm’s current loss in Spearman rank order (0.84–1.00), so a raw-gain teacher chases the hardest arm. Dividing by the loss removes the σ = 3 bias later in training, but BatchNorm’s backward pass amplifies stem gradients on low-contrast batches (roughly 1/c), pulling the relative teacher onto arm 11 (σ 1.5, c 0.2) rather than uniform. At epoch 100 the learning rate is near zero, so the gains there are noise.</aside>
 </section>

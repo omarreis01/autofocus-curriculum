@@ -12,7 +12,7 @@ from pathlib import Path
 import os
 import matplotlib
 import numpy as np
-from scipy.stats import pearsonr, spearmanr
+from scipy.stats import pearsonr, spearmanr, t as student_t
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -119,6 +119,13 @@ class Data:
         for r in read("attack_sweep.csv"):
             assert r["budget"] == "full"
             self.attack[(r["condition"], r["attack"], float(r["eps_over_255"]))].append(float(r["accuracy"]))
+
+        self.forgetting = defaultdict(list)  # (cond, epoch) -> rows over seeds
+        fg_path = TABLES_IN / "forgetting_curves.csv"
+        if fg_path.exists():
+            for r in read("forgetting_curves.csv"):
+                self.forgetting[(r["condition"], int(r["epoch"]))].append(r)
+        self.forgetting_epochs = sorted({e for _, e in self.forgetting})
 
     def mean_ci(self, budget, cond, metric):
         """(mean, 95% t half-width) as fractions."""
@@ -531,6 +538,44 @@ def fig_lfpref(D):
     save(fig, "fig_lfpref.pdf")
 
 
+def fig_forgetting(D):
+    if not D.forgetting_epochs:
+        return
+    eps = np.array(D.forgetting_epochs, float)
+    panels = [
+        ("c_unseen", "Unseen corruptions (%)", "a", True),
+        ("c_seen", "Seen corruptions (%)", "b", False),
+        ("c_noise", "Noise corruptions (%)", "c", False),
+    ]
+    fig, axes = plt.subplots(1, 3, figsize=(W, 2.35), sharex=True, layout="constrained")
+    for ax, (metric, ylab, letter, show_clean) in zip(axes, panels):
+        ax.axvline(37.5, color="#888888", ls="--", lw=0.9, zorder=1)
+        for c in ("staircase", "shuffled_staircase"):
+            vals = np.array([[pct(float(r[metric])) for r in D.forgetting[(c, int(e))]] for e in eps])
+            m, sd = vals.mean(axis=1), vals.std(axis=1, ddof=1)
+            ax.fill_between(eps, m - sd, m + sd, color=COLOR[c], alpha=0.14, lw=0)
+            ax.plot(eps, m, color=COLOR[c], marker="o", ms=2.8, lw=1.4, label=c, zorder=3)
+            if show_clean:
+                cl = np.array([[pct(float(r["clean"])) for r in D.forgetting[(c, int(e))]] for e in eps]).mean(axis=1)
+                ax.plot(eps, cl, color=COLOR[c], ls=":", lw=1.0, alpha=0.85, zorder=2)
+        ax.set_xlabel("epoch")
+        ax.set_ylabel(ylab)
+        ax.set_xlim(2, 103)
+        ax.set_xticks([0, 25, 50, 75, 100])
+        ax.set_ylim(42, 97 if show_clean else 85)
+        ax.text(39.5, ax.get_ylim()[0] + 2.0, "sharp\nonly", color=GRAY, fontsize=FS - 1, va="bottom", ha="left")
+        panel_letter(ax, letter)
+    handles = [
+        Line2D([], [], color=COLOR["staircase"], marker="o", ms=3, lw=1.4, label="staircase"),
+        Line2D([], [], color=COLOR["shuffled_staircase"], marker="o", ms=3, lw=1.4, label="shuffled_staircase"),
+        Line2D([], [], color="#555555", ls=":", lw=1.1, label="clean (panel a)"),
+        Line2D([], [], color="#888888", ls="--", lw=0.9, label="staircase switch (ep 37.5)"),
+    ]
+    fig.legend(handles=handles, loc="outside upper center", ncol=2 if SLIDES else 4,
+               handlelength=2.2, columnspacing=1.0)
+    save(fig, "fig_forgetting.pdf")
+
+
 # ---------------------------------------------------------------- tables
 
 def tt(name):
@@ -697,6 +742,42 @@ def tab_exposure(D):
     write_table("tab_exposure.tex", "l" + "c" * 12, head, body)
 
 
+def tab_h1(D):
+    """First-20 vs last-20 epoch arm shares for H1 (5 seeds, 100 epochs)."""
+    blurry_low_c = [10, 11, 14, 15]  # sigma >= 1.5, c <= 0.35
+
+    def m_ci(vals):
+        v = np.asarray(vals, float)
+        m = float(v.mean())
+        h = float(student_t.ppf(0.975, len(v) - 1) * v.std(ddof=1) / np.sqrt(len(v))) if len(v) > 1 else 0.0
+        return m, h
+
+    def cond_row(c, verdict):
+        arr = D.arm_counts_fifth[("full", c)]  # [seed, fifth, arm]
+        p = arr / np.maximum(1.0, arr.sum(axis=2, keepdims=True))
+        cells = [tt(c)]
+        for fn in (lambda x: x[:, blurry_low_c].sum(axis=1), lambda x: x[:, 15], lambda x: x[:, 0]):
+            for fi in (0, 4):
+                cells.append(cell(*m_ci(fn(p[:, fi]))))
+        return row(cells + [verdict])
+
+    body = [
+        group("References", 8),
+        row([f"{tt('uniform')} (analytic)", "$25.0$", "$25.0$", "$6.3$", "$6.3$", "$6.3$", "$6.3$", "No"]),
+        cond_row("staircase", "Yes"),
+        cond_row("shuffled_staircase", "No"),
+        group("Teachers", 8),
+    ] + [cond_row(c, "No") for c in TEACHERS7]
+    head = [
+        row(["", "\\multicolumn{2}{c}{Blurry, low-$c$ ($\\mathcal{B}$, \\%)}",
+             "\\multicolumn{2}{c}{Arm 15 ($\\sigma=3, c=0.2$, \\%)}",
+             "\\multicolumn{2}{c}{Sharp, full-$c$ ($a_0$, \\%)}", ""]),
+        row(["Condition", "Ep.\\ 1--20", "Ep.\\ 81--100", "Ep.\\ 1--20", "Ep.\\ 81--100",
+             "Ep.\\ 1--20", "Ep.\\ 81--100", "H1"]),
+    ]
+    write_table("tab_h1.tex", "lccccccc", head, body)
+
+
 def tab_diag(D):
     body = []
     for e in D.diag_epochs:
@@ -717,7 +798,8 @@ def main():
     style()
     D = Data()
     for f in (fig_orders, fig_teacher_traj, fig_reward_diag, fig_landscape, fig_contrast, fig_attacks, fig_lfpref,
-              tab_full100, tab_short30, tab_paired, tab_bnmodes, tab_attacks, tab_exposure, tab_diag):
+              fig_forgetting, tab_full100, tab_short30, tab_paired, tab_bnmodes, tab_attacks, tab_exposure, tab_h1,
+              tab_diag):
         f(D)
     print("figures:", " ".join(sorted(p.name for p in FIG.glob("*.pdf"))))
     print("tables: ", " ".join(sorted(p.name for p in TAB.glob("*.tex"))))
