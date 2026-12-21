@@ -8,7 +8,7 @@ So, does a blurry-to-sharp curriculum emerge? No. Comparing the first 20 and las
 
 A simple first-order Taylor expansion of stochastic gradient descent explains why. Raw progress rewards large gradient norms, which track remaining loss, so the teacher keeps picking the hardest arm. Transfer progress instead rewards alignment with the sharp-image gradient. Counterfactual probes at frozen checkpoints confirm this mechanism almost one to one.
 
-Now Mustafa will walk you through our second question: whether the order itself helps robustness.
+Now Taha will walk you through our second question: whether the order itself helps robustness.
 
 Thanks, Ömer. For our second question, the evidence goes directly against the blurry-to-sharp order.
 
